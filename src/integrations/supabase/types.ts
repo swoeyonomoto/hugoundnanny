@@ -25,6 +25,7 @@ export type Database = {
           studio_image: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           intro_1?: string | null
@@ -63,6 +64,7 @@ export type Database = {
           selection_slug: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           answered_at?: string | null
           artwork_ids: string[]
@@ -100,6 +102,7 @@ export type Database = {
           key: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           value: string
@@ -117,6 +120,7 @@ export type Database = {
           updated_at: string | null
           value: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           key: string
@@ -143,6 +147,7 @@ export type Database = {
           updated_at: string
           zooms: number
         }
+        ComputedFields: never
         Insert: {
           acquires?: number
           artwork_id: string
@@ -184,6 +189,7 @@ export type Database = {
           is_primary: boolean | null
           sort_index: number | null
         }
+        ComputedFields: never
         Insert: {
           artwork_id?: string | null
           created_at?: string | null
@@ -248,6 +254,7 @@ export type Database = {
           width_cm: number | null
           year: string | null
         }
+        ComputedFields: never
         Insert: {
           bibliography?: string | null
           catalogue_number?: string | null
@@ -340,6 +347,7 @@ export type Database = {
           year_end: number | null
           year_start: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -386,6 +394,7 @@ export type Database = {
           updated_at: string
           version: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           day: string
@@ -422,6 +431,7 @@ export type Database = {
           updated_at: string
           video_path: string
         }
+        ComputedFields: never
         Insert: {
           end_s?: number
           key: string
@@ -441,7 +451,7 @@ export type Database = {
       film_guide_leads: {
         Row: {
           admin_note: string | null
-          answers: Json
+          answers: NonNullable<Json>
           contact: string | null
           contact_via: string | null
           created_at: string
@@ -461,15 +471,16 @@ export type Database = {
           sent_via: string | null
           source: string
           status: string
-          step_times: Json
+          step_times: NonNullable<Json>
           story: string | null
           token: string
           updated_at: string
           wedding_date: string | null
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
-          answers?: Json
+          answers?: NonNullable<Json>
           contact?: string | null
           contact_via?: string | null
           created_at?: string
@@ -489,7 +500,7 @@ export type Database = {
           sent_via?: string | null
           source?: string
           status?: string
-          step_times?: Json
+          step_times?: NonNullable<Json>
           story?: string | null
           token: string
           updated_at?: string
@@ -497,7 +508,7 @@ export type Database = {
         }
         Update: {
           admin_note?: string | null
-          answers?: Json
+          answers?: NonNullable<Json>
           contact?: string | null
           contact_via?: string | null
           created_at?: string
@@ -517,7 +528,7 @@ export type Database = {
           sent_via?: string | null
           source?: string
           status?: string
-          step_times?: Json
+          step_times?: NonNullable<Json>
           story?: string | null
           token?: string
           updated_at?: string
@@ -527,17 +538,18 @@ export type Database = {
       }
       film_guide_settings: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           id: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          data: Json
+          data: NonNullable<Json>
           id?: number
           updated_at?: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           id?: number
           updated_at?: string
         }
@@ -551,7 +563,7 @@ export type Database = {
           created_at: string
           dropbox_path: string
           film_image_paths: string[]
-          films: Json
+          films: NonNullable<Json>
           has_photos: boolean
           highlight_paths: string[]
           id: string
@@ -564,6 +576,7 @@ export type Database = {
           updated_at: string
           wedding_date: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           couple_name: string
@@ -571,7 +584,7 @@ export type Database = {
           created_at?: string
           dropbox_path: string
           film_image_paths?: string[]
-          films?: Json
+          films?: NonNullable<Json>
           has_photos?: boolean
           highlight_paths?: string[]
           id?: string
@@ -591,7 +604,7 @@ export type Database = {
           created_at?: string
           dropbox_path?: string
           film_image_paths?: string[]
-          films?: Json
+          films?: NonNullable<Json>
           has_photos?: boolean
           highlight_paths?: string[]
           id?: string
@@ -615,12 +628,13 @@ export type Database = {
           description_en: string
           id: string
           image_url: string
-          sizes: Json
+          sizes: NonNullable<Json>
           slug: string
           sort_index: number
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           coming_soon?: boolean
@@ -629,7 +643,7 @@ export type Database = {
           description_en?: string
           id?: string
           image_url?: string
-          sizes?: Json
+          sizes?: NonNullable<Json>
           slug: string
           sort_index?: number
           title: string
@@ -643,11 +657,89 @@ export type Database = {
           description_en?: string
           id?: string
           image_url?: string
-          sizes?: Json
+          sizes?: NonNullable<Json>
           slug?: string
           sort_index?: number
           title?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      hanging_planner_backups: {
+        Row: {
+          created_at: string
+          data: NonNullable<Json>
+          id: string
+          kind: string
+          name: string | null
+          saved_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          data: NonNullable<Json>
+          id: string
+          kind?: string
+          name?: string | null
+          saved_at?: string
+        }
+        Update: {
+          created_at?: string
+          data?: NonNullable<Json>
+          id?: string
+          kind?: string
+          name?: string | null
+          saved_at?: string
+        }
+        Relationships: []
+      }
+      heal_runs: {
+        Row: {
+          created_at: string
+          day: string
+          note: string | null
+          run_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          day: string
+          note?: string | null
+          run_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          note?: string | null
+          run_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      heal_shifts: {
+        Row: {
+          created_at: string
+          day: string
+          id: number
+          run_id: string
+          steps: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          day: string
+          id?: never
+          run_id: string
+          steps: string[]
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          id?: never
+          run_id?: string
+          steps?: string[]
         }
         Relationships: []
       }
@@ -664,6 +756,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           drops?: string[]
@@ -690,6 +783,103 @@ export type Database = {
         }
         Relationships: []
       }
+      mystery_school_checklists: {
+        Row: {
+          checklist_no: number
+          created_at: string
+          fields: NonNullable<Json>
+          key_hash: string
+          title: string | null
+          updated_at: string
+          version: number
+          work: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          checklist_no: number
+          created_at?: string
+          fields?: NonNullable<Json>
+          key_hash: string
+          title?: string | null
+          updated_at?: string
+          version: number
+          work?: NonNullable<Json>
+        }
+        Update: {
+          checklist_no?: number
+          created_at?: string
+          fields?: NonNullable<Json>
+          key_hash?: string
+          title?: string | null
+          updated_at?: string
+          version?: number
+          work?: NonNullable<Json>
+        }
+        Relationships: []
+      }
+      mystery_school_forum_scans: {
+        Row: {
+          data: NonNullable<Json>
+          part: number
+          saved_at: string
+          scan_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          data: NonNullable<Json>
+          part: number
+          saved_at?: string
+          scan_id: string
+        }
+        Update: {
+          data?: NonNullable<Json>
+          part?: number
+          saved_at?: string
+          scan_id?: string
+        }
+        Relationships: []
+      }
+      mystery_school_sync: {
+        Row: {
+          data: NonNullable<Json>
+          key_hash: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          data: NonNullable<Json>
+          key_hash: string
+          updated_at?: string
+        }
+        Update: {
+          data?: NonNullable<Json>
+          key_hash?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      mystery_school_sync_history: {
+        Row: {
+          data: NonNullable<Json>
+          id: number
+          key_hash: string
+          saved_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          data: NonNullable<Json>
+          id?: never
+          key_hash: string
+          saved_at?: string
+        }
+        Update: {
+          data?: NonNullable<Json>
+          id?: never
+          key_hash?: string
+          saved_at?: string
+        }
+        Relationships: []
+      }
       portfolio_shares: {
         Row: {
           artwork_ids: string[]
@@ -698,6 +888,7 @@ export type Database = {
           kind: string
           slug: string
         }
+        ComputedFields: never
         Insert: {
           artwork_ids: string[]
           created_at?: string
@@ -738,6 +929,7 @@ export type Database = {
           url: string | null
           width: number | null
         }
+        ComputedFields: never
         Insert: {
           alt?: string | null
           aspect_h?: number | null
@@ -839,6 +1031,7 @@ export type Database = {
           updated_at: string
           year: string
         }
+        ComputedFields: never
         Insert: {
           banner2_image?: string
           banner3_image?: string
@@ -938,6 +1131,7 @@ export type Database = {
           title: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           id?: string
@@ -960,6 +1154,7 @@ export type Database = {
         Row: {
           email: string
         }
+        ComputedFields: never
         Insert: {
           email: string
         }
@@ -977,6 +1172,7 @@ export type Database = {
           text_color: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           background_color?: string
           favicon_url?: string | null
@@ -1005,6 +1201,7 @@ export type Database = {
           role: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1028,21 +1225,22 @@ export type Database = {
       techpacks: {
         Row: {
           created_at: string | null
-          data: Json
+          data: NonNullable<Json>
           id: string
           model_name: string
           version: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
-          data: Json
+          data: NonNullable<Json>
           id?: string
           model_name: string
           version: string
         }
         Update: {
           created_at?: string | null
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           model_name?: string
           version?: string
@@ -1055,6 +1253,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -1074,6 +1273,7 @@ export type Database = {
           id: string
           sort_index: number | null
         }
+        ComputedFields: never
         Insert: {
           broadcast_id: string
           created_at?: string | null
@@ -1132,7 +1332,7 @@ export type Database = {
         Returns: undefined
       }
       artwork_attention_scores: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           artwork_id: string
           avg_seconds: number
@@ -1152,7 +1352,10 @@ export type Database = {
         }
         Returns: Json
       }
-      film_guide_is_admin: { Args: never; Returns: boolean }
+      film_guide_is_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       get_portfolio_artwork_ids: { Args: { p_slug: string }; Returns: string[] }
       get_portfolio_share: {
         Args: { p_slug: string }
@@ -1161,7 +1364,47 @@ export type Database = {
           kind: string
         }[]
       }
-      is_site_admin: { Args: never; Returns: boolean }
+      heal_save: {
+        Args: {
+          p_day: string
+          p_note?: string
+          p_roots: Json
+          p_run: string
+          p_token: string
+        }
+        Returns: number
+      }
+      is_site_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      ms_cl_list: {
+        Args: { p_key: string }
+        Returns: {
+          checklist_no: number
+          created_at: string
+          fields: Json
+          title: string
+          updated_at: string
+          version: number
+          work: Json
+        }[]
+      }
+      ms_cl_push: {
+        Args: {
+          p_fields: Json
+          p_key: string
+          p_no: number
+          p_title: string
+          p_v: number
+          p_work: Json
+        }
+        Returns: string
+      }
+      ms_scan_get: { Args: { p_scan: string; p_token: string }; Returns: Json }
+      ms_scan_put: {
+        Args: { p_data: Json; p_part: number; p_scan: string; p_token: string }
+        Returns: number
+      }
+      ms_sync_pull: { Args: { p_key: string }; Returns: Json }
+      ms_sync_push: { Args: { p_data: Json; p_key: string }; Returns: string }
       track_attention: {
         Args: {
           p_acquire?: boolean
