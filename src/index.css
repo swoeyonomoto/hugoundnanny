@@ -2003,10 +2003,10 @@ footer { padding: 18px 72px 20px; border-color: hsl(var(--editorial-line)); back
 
 /* About pricing: plain text link to the homepage inquiry form */
 .hn-bold .pricing-reserve {
-  display: flex; width: fit-content; gap: .5em; align-items: baseline; margin-top: .55em;
-  font-family: "Cormorant Garamond", serif; font-weight: 300; font-size: .8em; line-height: 1.1;
-  letter-spacing: -.01em; text-transform: uppercase; color: hsl(var(--foreground));
-  text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: .06em; transition: opacity .2s;
+  display: flex; width: fit-content; gap: 10px; align-items: baseline; margin-top: 26px;
+  font-family: Inter, sans-serif; font-weight: 400; font-size: 12px; line-height: 1.4;
+  letter-spacing: .2em; text-transform: uppercase; color: hsl(var(--foreground));
+  text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 5px; transition: opacity .2s;
 }
 .hn-bold .pricing-reserve:hover { opacity: .6; }
 
