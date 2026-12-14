@@ -85,14 +85,6 @@ const Pricing = () => {
                   )}
                 </h2>
               </div>
-              <div>
-                <p className="pricing-intro-p">
-                  {t(
-                    "Wir glauben an Transparenz. Deshalb nennen wir unsere Preise von Anfang an - keine Überraschungen, keine unangenehmen Gespräche im Nachhinein. Unsere Pakete sind ein Ausgangspunkt. Was ihr wirklich braucht, besprechen wir gemeinsam.",
-                    "We believe in transparency. That's why we share our prices upfront - no surprises, no awkward conversations later. Our packages are a starting point. What you actually need, we'll figure out together."
-                  )}
-                </p>
-              </div>
             </div>
           </RevealOnScroll>
 
@@ -155,18 +147,6 @@ const Pricing = () => {
             </div>
           </RevealOnScroll>
 
-          <p className="pricing-note">
-            {t(
-              "*Ticket- und Übernachtungskosten sind nicht enthalten // Alle Preise verstehen sich zzgl. MwSt.",
-              "*Ticket and accommodation costs are not included // All prices exclude VAT"
-            )}
-          </p>
-          <p className="pricing-note">
-            {t(
-              "Alle Pakete beinhalten ein kostenloses Kennenlerngespräch. Keine versteckten Kosten.",
-              "All packages include a free introductory call. No hidden costs."
-            )}
-          </p>
         </div>
       </section>
     </>

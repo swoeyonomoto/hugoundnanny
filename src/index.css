@@ -1991,3 +1991,12 @@ footer { padding: 18px 72px 20px; border-color: hsl(var(--editorial-line)); back
   .hn-bold footer { padding-inline: 20px; }
   .hn-bold .nf-main { padding-block: 110px 48px; }
 }
+
+/* About pricing: Film Guide invitation aligned with the display headline */
+.hn-bold .pricing-top { margin-bottom: clamp(28px, 4vw, 56px); }
+.hn-bold .pricing-guide-cta { text-align: left; margin: 0; max-width: 21em; font-size: clamp(30px, 4vw, 60px); }
+.hn-bold .pricing-guide-cta-text { font-size: 1em; line-height: 1.08; letter-spacing: -.01em; margin: 0 0 .7em; }
+.hn-bold .pricing-guide-cta-btn { font-size: 12px; padding: 20px 40px; }
+@media (max-width: 700px) {
+  .hn-bold .pricing-guide-cta-btn { display: block; text-align: center; padding: 20px 16px; }
+}
