@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import FilmView, { Film, parseFilms } from "@/components/gallery/FilmView";
 import FilmExtras from "@/components/gallery/FilmExtras";
 import { galleryPreview, parseFilmExtras, FilmExtra } from "@/lib/gallery-extras";
+import { sortByName } from "@/lib/gallery-media";
 import dibondImage from "@/assets/gallery-dibond.jpg";
 import printsImage from "@/assets/gallery-prints.jpg";
 import printPackImage from "@/assets/gallery-print-pack.jpg";
@@ -140,12 +141,12 @@ const GalleryContent = () => {
     if (!g?.path) return;
     let cancelled = false;
     list(g.path).then(async (items) => {
-      const f = items.filter((i) => i.tag === "folder");
-      const rootPhotos = items.filter((i) => i.tag === "file" && isImg(i.name));
+      const f = sortByName(items.filter((i) => i.tag === "folder"));
+      const rootPhotos = sortByName(items.filter((i) => i.tag === "file" && isImg(i.name)));
       const segments = rootPhotos.length ? [{ tag: "folder", name: t("Fotos", "Photos"), path: g.path }, ...f] : f;
       const map: Record<string, Entry[]> = {};
       if (rootPhotos.length) map[g.path] = rootPhotos;
-      await Promise.all(f.map(async (x) => (map[x.path] = (await list(x.path)).filter((i) => i.tag === "file" && isImg(i.name)))));
+      await Promise.all(f.map(async (x) => (map[x.path] = sortByName((await list(x.path)).filter((i) => i.tag === "file" && isImg(i.name))))));
       if (cancelled) return;
       setFolders(segments);
       setOpen((current) => segments.find((entry) => entry.path === current?.path) ?? segments[0] ?? null);

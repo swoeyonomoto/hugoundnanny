@@ -23,3 +23,9 @@ export function validGalleryFilm(value: string): boolean {
 export function validGalleryFolder(value: string): boolean {
   return /^\/20\d\d\/[^\u0000-\u001f]+$/.test(value.trim());
 }
+const byName = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+
+/** Chronological gallery order: file names sorted naturally, so IMG_2 comes before IMG_10. */
+export function sortByName<T extends { name: string }>(entries: T[]): T[] {
+  return [...entries].sort((a, b) => byName.compare(a.name, b.name));
+}

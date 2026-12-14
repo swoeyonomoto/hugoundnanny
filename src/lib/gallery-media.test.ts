@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dropboxVideoUrl, gallerySlug, validGalleryFilm, validGalleryFolder } from "./gallery-media";
+import { dropboxVideoUrl, gallerySlug, sortByName, validGalleryFilm, validGalleryFolder } from "./gallery-media";
 
 describe("client gallery sources", () => {
   it("plays Dropbox shared files directly, preserving their access parameter", () => {
@@ -23,5 +23,11 @@ describe("client gallery sources", () => {
   });
   it("creates readable gallery names", () => {
     expect(gallerySlug("Karo + Amir")).toBe("karo-amir");
+  });
+});
+describe("sortByName", () => {
+  it("keeps photos chronological by file name, numbers counted naturally", () => {
+    const names = ["HN_0010.jpg", "HN_0002.jpg", "hn_0001.JPG", "HN_100.jpg", "HN_9.jpg"].map((name) => ({ name }));
+    expect(sortByName(names).map((e) => e.name)).toEqual(["hn_0001.JPG", "HN_0002.jpg", "HN_9.jpg", "HN_0010.jpg", "HN_100.jpg"]);
   });
 });
