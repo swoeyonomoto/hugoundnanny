@@ -41,8 +41,8 @@ const Testimonials = () => {
             <div className="testi-top">
               <h2 className="testi-h">
               {t(
-                  <em>Was Paare<br />über uns sagen.</em>,
-                  <em>What couples<br />say about us.</em>
+                  <em>Was Paare <br />über uns sagen.</em>,
+                  <em>What couples <br />say about us.</em>
                 )}
               </h2>
               <a href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer" className="testi-reviews-link">{"Google Reviews \u2192"}</a>
