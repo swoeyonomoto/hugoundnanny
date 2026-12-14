@@ -185,10 +185,10 @@ const PrivacyContent = () => {
       <LogoHeader variant="black" />
       <LangBar />
 
-      <section className="imprint-section">
-        <div className="wrap" style={{ maxWidth: 720 }}>
+      <section className="imprint-section hn-bold">
+        <div className="wrap">
           <Link to="/" className="imprint-back">← {t("Zurück", "Back")}</Link>
-          <h1 className="imprint-h">{t("Datenschutzerklärung", "Privacy Policy")}</h1>
+          <h1 className="imprint-h">{t("Datenschutz\u00ADerklärung", "Privacy Policy")}</h1>
           <p className="imprint-body">{t("Stand: 18. Oktober 2026", "Last updated: 18 October 2026")}</p>
 
           {sections.map((s, i) => (

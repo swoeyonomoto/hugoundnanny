@@ -69,7 +69,7 @@ const IntroText = () => {
 
 const AboutPage = () => (
   <LanguageProvider>
-    <div className="about-page">
+    <div className="about-page hn-bold">
       <SEO
         title="About Hugo + Nanny - Wedding Photography & Film Story"
         description="Who we are, our work, testimonials, pricing and FAQs. Authentic wedding documentation across Europe - packages from €3,900."

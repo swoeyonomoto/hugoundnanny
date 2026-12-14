@@ -140,7 +140,9 @@ const AboutUsContent = () => {
 
 const AboutUs = () => (
   <LanguageProvider>
-    <AboutUsContent />
+    <div className="hn-bold">
+      <AboutUsContent />
+    </div>
   </LanguageProvider>
 );
 

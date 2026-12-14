@@ -78,7 +78,9 @@ const ImprintContent = () => {
 
 const Imprint = () => (
   <LanguageProvider>
-    <ImprintContent />
+    <div className="hn-bold">
+      <ImprintContent />
+    </div>
   </LanguageProvider>
 );
 

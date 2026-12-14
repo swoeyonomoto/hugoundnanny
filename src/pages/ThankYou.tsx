@@ -83,7 +83,9 @@ const ThankYouContent = () => {
 
 const ThankYou = () => (
   <LanguageProvider>
-    <ThankYouContent />
+    <div className="hn-bold">
+      <ThankYouContent />
+    </div>
   </LanguageProvider>
 );
 

@@ -1867,16 +1867,16 @@ footer { padding: 18px 72px 20px; border-color: hsl(var(--editorial-line)); back
   font-family: 'Cormorant Garamond', serif; font-weight: 300;
   font-size: clamp(26px, 2.5vw, 38px); line-height: 1.18; letter-spacing: -.005em;
 }
-.home-bold .hb-rows { order: 2; margin: 0; border-top: 1px solid hsl(var(--foreground)); }
-.home-bold .hb-rows > div {
+:is(.home-bold, .hn-bold) .hb-rows { order: 2; margin: 0; border-top: 1px solid hsl(var(--foreground)); }
+:is(.home-bold, .hn-bold) .hb-rows > div {
   display: grid; grid-template-columns: 9.5em 1fr; gap: 16px;
   padding: 13px 0; border-bottom: 1px solid hsl(var(--editorial-line));
   font-family: 'Inter', sans-serif; font-size: 13px; line-height: 1.5;
 }
-.home-bold .hb-rows dt { color: hsl(var(--foreground)); font-weight: 500; }
-.home-bold .hb-rows dd { margin: 0; color: hsl(var(--editorial-copy)); }
-.home-bold .hb-rows a { color: inherit; text-decoration: none; border-bottom: 1px solid currentColor; }
-.home-bold .hb-rows a:hover { color: hsl(var(--foreground)); }
+:is(.home-bold, .hn-bold) .hb-rows dt { color: hsl(var(--foreground)); font-weight: 500; }
+:is(.home-bold, .hn-bold) .hb-rows dd { margin: 0; color: hsl(var(--editorial-copy)); }
+:is(.home-bold, .hn-bold) .hb-rows a { color: inherit; text-decoration: none; border-bottom: 1px solid currentColor; }
+:is(.home-bold, .hn-bold) .hb-rows a:hover { color: hsl(var(--foreground)); }
 .home-bold .hb-cta { order: 3; margin-top: 28px; }
 .home-bold .hb-cta > .cf-submit {
   display: flex; justify-content: space-between; align-items: center;
@@ -1896,4 +1896,98 @@ footer { padding: 18px 72px 20px; border-color: hsl(var(--editorial-line)); back
   .home-bold .hb-cta { order: 0; margin: 0 0 30px; }
   .home-bold .hb-cta > .cf-submit { padding: 20px; }
   .home-bold .hb-lead { margin-bottom: 30px; font-size: 25px; line-height: 1.2; }
+}
+
+/* ===== Shared bold display system (all public brand pages, scoped under .hn-bold) ===== */
+.hn-bold :is(.hero-headline, .about-h, .work-h, .testi-h, .pricing-h, .faq-h, .contact-h, .imprint-h, .aboutus-title, .aboutus-cta-h, .mag-card-name, .thankyou-h, .nf-h) {
+  max-width: none;
+  font-family: 'Cormorant Garamond', serif; font-weight: 300; font-style: normal;
+  font-size: clamp(46px, 7.2vw, 124px); line-height: .88; letter-spacing: -.02em;
+  text-transform: uppercase; font-variant-numeric: lining-nums; overflow-wrap: break-word; hyphens: auto;
+}
+#root .hn-bold :is(.hero-headline, .about-h, .work-h, .testi-h, .pricing-h, .faq-h, .contact-h, .imprint-h, .aboutus-title, .aboutus-cta-h, .mag-card-name, .thankyou-h, .nf-h) { letter-spacing: -.02em; }
+#root .hn-bold .imprint-label { font-family: 'Inter', sans-serif; font-weight: 500; }
+.hn-bold :is(.hero-headline, .about-h, .work-h, .testi-h, .pricing-h, .faq-h, .contact-h, .imprint-h, .aboutus-title, .aboutus-cta-h, .thankyou-h) em {
+  font-style: normal; color: inherit;
+}
+.hn-bold .mag-card-name { font-size: clamp(44px, 6vw, 100px); }
+.hn-bold .imprint-h { font-size: clamp(40px, 6vw, 96px); }
+.hn-bold .about-h, .hn-bold .aboutus-title, .hn-bold .thankyou-h { margin-bottom: clamp(32px, 4vw, 56px); }
+
+.hn-bold .label,
+.about-page.hn-bold #contact .label,
+.hn-bold .imprint-label {
+  margin-bottom: 26px; color: hsl(var(--foreground));
+  font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; line-height: 1.5;
+  letter-spacing: 0; text-transform: none;
+}
+.about-page.hn-bold #contact .label { margin: 10px 0 0; }
+.hn-bold .rule { border-color: hsl(var(--foreground)); }
+
+/* large serif lead text */
+.hn-bold :is(.work-intro, .pricing-intro-p, .aboutus-intro, .thankyou-body),
+.hn-bold #about .about-p:first-of-type {
+  max-width: 24em; padding-top: 0; color: hsl(var(--foreground));
+  font-family: 'Cormorant Garamond', serif; font-weight: 300;
+  font-size: clamp(23px, 2.1vw, 32px); line-height: 1.22; letter-spacing: -.005em;
+}
+.hn-bold #about .about-p:first-of-type { margin-bottom: 30px; }
+.hn-bold .thankyou-body { margin-bottom: 36px; }
+
+/* film hero */
+.hn-bold .hero-content { flex-direction: column; align-items: stretch; gap: 26px; padding: 0 32px 34px; }
+.hn-bold .hero-headline { font-size: clamp(52px, 9.2vw, 168px); line-height: .84; }
+.hn-bold .hero-right {
+  flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 32px;
+  padding-top: 18px; border-top: 1px solid hsl(var(--primary-foreground) / .45);
+}
+.hn-bold .hero-sub { max-width: 30em; text-align: left; }
+
+/* section heads: headline across, lead offset right */
+.hn-bold :is(.work-top, .testi-top, .pricing-top) { grid-template-columns: minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); align-items: start; }
+.hn-bold :is(.work-intro, .testi-reviews-link) { justify-self: start; }
+.hn-bold .faq-inner { max-width: none; }
+.hn-bold .faq-item:first-of-type { border-top-color: hsl(var(--foreground)); }
+.hn-bold .faq-qt { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(22px, 2vw, 30px); line-height: 1.2; }
+
+/* fine-lined rows for legal pages */
+.hn-bold .imprint-block {
+  margin: 0; padding: 24px 0; border-top: 1px solid hsl(var(--editorial-line));
+}
+.hn-bold .imprint-h + .imprint-block,
+.hn-bold .imprint-h + .imprint-body + .imprint-block { border-top-color: hsl(var(--foreground)); }
+.hn-bold .imprint-h + .imprint-body { margin-bottom: 40px; }
+.hn-bold .imprint-label { margin-bottom: 10px; }
+.hn-bold .imprint-body { max-width: 46em; }
+.hn-bold .imprint-body + .imprint-body { margin-top: 12px; }
+
+/* not found */
+.hn-bold.nf-page { min-height: 100svh; display: flex; flex-direction: column; background: hsl(var(--background)); }
+.hn-bold .nf-main { flex: 1; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding-block: 140px 72px; }
+.hn-bold .nf-h { margin: 0 0 clamp(28px, 4vw, 56px); font-size: clamp(120px, 30vw, 460px); line-height: .78; }
+
+@media (min-width: 961px) {
+  .hn-bold :is(.work-intro, .pricing-intro-p) { margin-left: 50%; }
+  .hn-bold .faq-inner { display: grid; grid-template-columns: 1fr 1fr; }
+  .hn-bold .faq-inner > * { grid-column: 2; }
+  .hn-bold .faq-inner > .faq-h { grid-column: 1 / -1; }
+  .hn-bold .imprint-block { display: grid; grid-template-columns: minmax(180px, .42fr) minmax(0, 1fr); column-gap: clamp(32px, 6vw, 88px); }
+  .hn-bold .imprint-block > * { grid-column: 2; }
+  .hn-bold .imprint-block > .imprint-label { grid-column: 1; grid-row: 1 / span 30; margin: 0; }
+}
+
+@media (max-width: 960px) {
+  .hn-bold .wrap { padding-inline: 20px; }
+  .hn-bold .rule { margin-inline: 20px; }
+  .hn-bold :is(.hero-headline, .about-h, .work-h, .testi-h, .pricing-h, .faq-h, .contact-h, .aboutus-title, .aboutus-cta-h, .mag-card-name, .thankyou-h) {
+    font-size: 12vw; line-height: .9;
+  }
+  .hn-bold .imprint-h { font-size: 10.5vw; margin-bottom: 40px; }
+  .hn-bold .hero-content { gap: 20px; padding: 0 20px 64px; }
+  .hn-bold .hero-right { flex-direction: column; align-items: flex-start; gap: 18px; padding-top: 16px; }
+  .hn-bold :is(.work-intro, .pricing-intro-p, .aboutus-intro, .thankyou-body),
+  .hn-bold #about .about-p:first-of-type { font-size: 23px; line-height: 1.2; }
+  .hn-bold .thankyou-grid { padding-inline: 20px; }
+  .hn-bold footer { padding-inline: 20px; }
+  .hn-bold .nf-main { padding-block: 110px 48px; }
 }
