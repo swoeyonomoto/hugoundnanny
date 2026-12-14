@@ -8,7 +8,6 @@ import Work from "@/components/sections/Work";
 import Testimonials from "@/components/sections/Testimonials";
 import Pricing from "@/components/sections/Pricing";
 import FAQ from "@/components/sections/FAQ";
-import Contact from "@/components/sections/Contact";
 import Footer from "@/components/sections/Footer";
 import RevealOnScroll from "@/components/RevealOnScroll";
 import SEO from "@/components/SEO";
@@ -86,7 +85,6 @@ const AboutPage = () => (
       <Work />
       <Testimonials />
       <Pricing />
-      <Contact />
       <FAQ />
       <Footer />
     </div>

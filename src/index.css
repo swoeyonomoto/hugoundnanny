@@ -2000,3 +2000,12 @@ footer { padding: 18px 72px 20px; border-color: hsl(var(--editorial-line)); back
 @media (max-width: 700px) {
   .hn-bold .pricing-guide-cta-btn { display: block; text-align: center; padding: 20px 16px; }
 }
+
+/* About pricing: plain text link to the homepage inquiry form */
+.hn-bold .pricing-reserve {
+  display: flex; width: fit-content; gap: .5em; align-items: baseline; margin-top: .55em;
+  font-family: "Cormorant Garamond", serif; font-weight: 300; font-size: .8em; line-height: 1.1;
+  letter-spacing: -.01em; text-transform: uppercase; color: hsl(var(--foreground));
+  text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: .06em; transition: opacity .2s;
+}
+.hn-bold .pricing-reserve:hover { opacity: .6; }

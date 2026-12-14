@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { useLang } from "@/contexts/LanguageContext";
 
 const StickyCta = () => {
@@ -20,9 +21,9 @@ const StickyCta = () => {
   }, []);
 
   return (
-    <a href="#contact" className={`sticky-cta ${show ? "show" : ""}`}>
+    <Link to="/?book=1" className={`sticky-cta ${show ? "show" : ""}`}>
       {t("Let's get rolling", "Let's get rolling")}
-    </a>
+    </Link>
   );
 };
 

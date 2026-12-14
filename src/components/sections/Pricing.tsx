@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useLang } from "@/contexts/LanguageContext";
 import RevealOnScroll from "@/components/RevealOnScroll";
 
@@ -144,6 +145,10 @@ const Pricing = () => {
               <a href="/film-guide" className="pricing-guide-cta-btn">
                 {t("Zum Film Guide - eigenen Preis erstellen", "Open the Film Guide - create your estimate")}
               </a>
+              <Link to="/?book=1" className="pricing-reserve">
+                <span>{t("Datum reservieren", "Reserve Date")}</span>
+                <span aria-hidden="true">→</span>
+              </Link>
             </div>
           </RevealOnScroll>
 

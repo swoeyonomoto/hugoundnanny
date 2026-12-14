@@ -77,7 +77,15 @@ const HomepageContent = () => {
   const { t, lang, setLang } = useLang();
   const isMobile = useIsMobile();
   const [isMuted, setIsMuted] = useState(true);
-  const [formOpen, setFormOpen] = useState(false);
+  // Links such as /?book=1 (from About) land with the inquiry form already open
+  const [formOpen, setFormOpen] = useState(() => new URLSearchParams(window.location.search).has("book"));
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("book")) {
+      // After paint, so it wins over the scroll position carried over from the previous page
+      const id = requestAnimationFrame(() => document.querySelector(".hb-cta")?.scrollIntoView({ block: "start" }));
+      return () => cancelAnimationFrame(id);
+    }
+  }, []);
   const mobilePlayerRef = useRef<HTMLVideoElement>(null);
   const desktopPlayerRef = useRef<HTMLVideoElement>(null);
   const mobileContainerRef = useRef<HTMLDivElement>(null);
