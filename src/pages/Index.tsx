@@ -66,6 +66,13 @@ const MuteButton = ({ isMuted, onClick, position }: { isMuted: boolean; onClick:
 };
 
 
+const Headline = () => (
+  <h1 className="hb-headline">
+    <span>Open Dates</span>
+    <span>2027</span>
+  </h1>
+);
+
 const HomepageContent = () => {
   const { t, lang, setLang } = useLang();
   const isMobile = useIsMobile();
@@ -123,12 +130,13 @@ const HomepageContent = () => {
         </AutoColorNav>
       </div>
 
-      <div className="home-layout">
+      <div className="home-layout home-bold">
         {isMobile && (
           <div className="home-video-mobile" ref={mobileContainerRef}>
             <div className="home-video-inner" style={{ position: "relative" }}>
               <VideoEl videoRef={mobilePlayerRef} />
               <div className="home-video-overlay" />
+              <Headline />
               <MuteButton isMuted={isMuted} onClick={toggleMute} position="mobile-right" />
             </div>
           </div>
@@ -150,43 +158,38 @@ const HomepageContent = () => {
           </AutoColorNav>
 
           <div className="home-form-inner">
-            <h1 className="home-form-h">
-              {t(
-                <em>Open Dates.<br />2027.</em>,
-                <em>Open Dates.<br />2027.</em>
+            <div className="hb-cta">
+              {!formOpen ? (
+                <button type="button" onClick={() => setFormOpen(true)} className="cf-submit">
+                  <span>{t("Verfügbarkeit prüfen", "Check your date")}</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              ) : (
+                <BookingForm />
               )}
-            </h1>
-            <p className="home-form-sub">
+            </div>
+
+            <p className="home-form-sub hb-lead">
               {t(
                 "Früh anzufragen heißt: Ihr wisst sofort, ob euer Datum frei ist - und bekommt unseren Couple's Guide mit allen Infos zu unserer Arbeit, zur Vorbereitung und zu den Kosten, damit ihr in Ruhe entscheiden könnt.",
                 "Reaching out early means you'll know if your date is free and we'll send you our couple's guide - everything about the work, how to prepare and what it costs, so you have all you need to decide."
               )}
             </p>
-            <p style={{ fontSize: 12, color: "#999", marginTop: 10, marginBottom: 0, lineHeight: 1.6 }}>
-              {t("Pakete ab € 3.900 - alle Preise im Couple's Guide.", "Packages from €3,900 - full pricing in the couple's guide.")}
-            </p>
 
-            <a
-              href={getWhatsAppUrl(GENERAL_WHATSAPP_MESSAGE)}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ display: "block", marginTop: 24, marginBottom: 28, fontSize: 11, letterSpacing: "0.08em", textTransform: "uppercase" as const, color: "#888", textDecoration: "none" }}
-            >
-              {t("Lieber per WhatsApp? Schreibt uns direkt →", "Prefer WhatsApp? Message us directly →")}
-            </a>
-
-            {!formOpen ? (
-              <button
-                type="button"
-                onClick={() => setFormOpen(true)}
-                className="cf-submit"
-                style={{ marginTop: 8 }}
-              >
-                {t("Verfügbarkeit prüfen", "Check your date")}
-              </button>
-            ) : (
-              <BookingForm />
-            )}
+            <dl className="hb-rows">
+              <div>
+                <dt>{t("Pakete", "Packages")}</dt>
+                <dd>{t("Ab € 3.900 - alle Preise im Couple's Guide.", "From €3,900 - full pricing in the couple's guide.")}</dd>
+              </div>
+              <div>
+                <dt>WhatsApp</dt>
+                <dd>
+                  <a href={getWhatsAppUrl(GENERAL_WHATSAPP_MESSAGE)} target="_blank" rel="noopener noreferrer">
+                    {t("Schreibt uns direkt →", "Message us directly →")}
+                  </a>
+                </dd>
+              </div>
+            </dl>
           </div>
         </div>
 
@@ -195,6 +198,7 @@ const HomepageContent = () => {
             <div className="home-video-sticky" style={{ position: "relative" }}>
               <VideoEl videoRef={desktopPlayerRef} />
               <div className="home-video-overlay" />
+              <Headline />
               <MuteButton isMuted={isMuted} onClick={toggleMute} position="desktop-left" />
             </div>
           </div>
