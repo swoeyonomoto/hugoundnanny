@@ -3,6 +3,8 @@ import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { GalleryLanguage, saveGalleryLanguage } from "@/lib/gallery-settings";
+import FilmTypeField from "./FilmTypeField";
+import { FilmType } from "@/lib/gallery-films";
 import { gallerySlug, validGalleryFilm, validGalleryFolder } from "@/lib/gallery-media";
 
 type Props = { onCreated: (id: string) => Promise<void>; onCancel: () => void };
@@ -14,6 +16,7 @@ export default function NewGalleryForm({ onCreated, onCancel }: Props) {
   const [location, setLocation] = useState("");
   const [folder, setFolder] = useState("");
   const [video, setVideo] = useState("");
+  const [filmType, setFilmType] = useState<FilmType>({ kind: "highlight", label: "Highlightfilm" });
   const [hasPhotos, setHasPhotos] = useState(true);
   const [language, setLanguage] = useState<GalleryLanguage>("en");
   const [error, setError] = useState("");
@@ -31,7 +34,7 @@ export default function NewGalleryForm({ onCreated, onCancel }: Props) {
       const { data, error: saveError } = await supabase.from("gallery_configs").insert({
         couple_name: names.trim(), slug, wedding_date: date, location: location.trim(),
         dropbox_path: hasPhotos ? folder.trim() : "", has_photos: hasPhotos, active: false,
-        films: video.trim() ? [{ id: crypto.randomUUID(), kind: "highlight", title: "", url: video.trim() }] : [],
+        films: video.trim() ? [{ id: crypto.randomUUID(), kind: filmType.kind, ...(filmType.label?.trim() ? { label: filmType.label.trim() } : {}), title: "", url: video.trim() }] : [],
         highlight_paths: [], film_image_paths: [],
         story_label_de: "Eure Geschichte", story_label_en: "Your story",
         story_heading_de: names.trim(), story_heading_en: names.trim(),
@@ -54,6 +57,7 @@ export default function NewGalleryForm({ onCreated, onCancel }: Props) {
       <label className="ga-check-label ga-wide"><input type="checkbox" checked={hasPhotos} onChange={(e) => setHasPhotos(e.target.checked)} /> Foto-Galerie anzeigen</label>
       {hasPhotos && <label className="ga-wide">Dropbox-Ordner für Fotos<input required value={folder} placeholder="/2026/Karo_Amir" onChange={(e) => setFolder(e.target.value)} /></label>}
       <label className="ga-wide">Dropbox-Dateilink oder Wistia-Link für den Film<input type="text" value={video} placeholder="https://www.dropbox.com/scl/fi/…/film.mp4?…" onChange={(e) => setVideo(e.target.value)} /></label>
+      {video.trim() && <FilmTypeField value={filmType} onChange={setFilmType} />}
       {error && <p role="alert" className="ga-wide">{error}</p>}
       <div className="ga-wide"><Button type="submit" disabled={saving}><Plus size={16} />{saving ? "Wird erstellt …" : "Galerie als Entwurf erstellen"}</Button></div>
     </form>

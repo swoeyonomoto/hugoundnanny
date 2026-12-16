@@ -3,6 +3,7 @@ import { Check, Copy, ExternalLink, Film as FilmIcon, Images, LayoutTemplate, Ca
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Film, parseFilms } from "@/components/gallery/FilmView";
+import FilmTypeField from "@/components/gallery/FilmTypeField";
 
 import FilmGuideAdmin from "@/components/film-guide/FilmGuideAdmin";
 import NewGalleryForm from "@/components/gallery/NewGalleryForm";
@@ -163,9 +164,9 @@ export default function GalleryAdmin() {
             <label className="ga-wide">Überschrift Englisch<input value={gallery.story_heading_en} onChange={(e) => updateGallery("story_heading_en", e.target.value)} /></label>
           </div>
           <label className="ga-check-label"><input type="checkbox" checked={gallery.has_photos !== false} onChange={(e) => updateGallery("has_photos", e.target.checked)} /> Foto-Galerie anzeigen (aus = nur Film)</label>
-          <div className="ga-photo-title"><h2>Filme</h2><Button size="sm" variant="outline" onClick={() => updateGallery("films", [...parseFilms(gallery.films), { id: `f${Date.now()}`, kind: "highlight", title: "", url: "" }])}>+ Film</Button></div>
+          <div className="ga-photo-title"><h2>Filme</h2><Button size="sm" variant="outline" onClick={() => updateGallery("films", [...parseFilms(gallery.films), { id: `f${Date.now()}`, kind: "highlight", label: "Highlightfilm", title: "", url: "" }])}>+ Film</Button></div>
           <div className="ga-product-list">{parseFilms(gallery.films).map((film, index) => { const set = (patch: Partial<Film>) => updateGallery("films", parseFilms(gallery.films).map((f, i) => i === index ? { ...f, ...patch } : f)); return <article key={film.id}><div className="ga-product-fields">
-            <label>Typ<select value={film.kind} onChange={(e) => set({ kind: e.target.value as Film["kind"] })}><option value="highlight">Highlight-Film</option><option value="film">Weiterer Film</option><option value="reel">Reel (hochkant)</option></select></label>
+            <FilmTypeField value={film} onChange={set} />
             <label>Titel<input value={film.title} onChange={(e) => set({ title: e.target.value })} /></label>
             <label className="ga-wide">Dropbox-Dateilink oder Wistia-Link / ID<input value={film.url} placeholder="https://www.dropbox.com/scl/fi/…/film.mp4?…" onChange={(e) => set({ url: e.target.value })} /></label>
           </div><div className="ga-product-actions"><span /><Button size="sm" variant="outline" onClick={() => updateGallery("films", parseFilms(gallery.films).filter((_, i) => i !== index))}>Entfernen</Button></div></article>; })}</div>
