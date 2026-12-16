@@ -28,3 +28,4 @@
 - Render Film Guide custom offers only from the server-returned enabled offer, accept them through the existing save endpoint, and keep offer price maths in a pure tested module; couples can never alter offer terms.
 - Keep the homepage's bold display layout scoped under `.home-bold` and apply the shared bold display system to other brand pages through the `.hn-bold` root class; one scoped layer keeps the corporate look consistent without touching Asia, gallery, Film Guide or admin compositions.
 - Vary section compositions on the About page under `.about-page.hn-bold` (split, right-pushed headline, quote-led, sand band, pinned side headline) rather than repeating one headline pattern; the shared `.hn-bold` layer only supplies type and colour.
+- Keep per-gallery settings such as language in the site-owned `hn_gallery_settings` table read through `src/lib/gallery-settings.ts`, falling back to English; the shared database's existing tables must stay unaltered.
