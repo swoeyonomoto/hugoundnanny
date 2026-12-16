@@ -10,7 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import FilmView, { Film, parseFilms } from "@/components/gallery/FilmView";
 import FilmExtras from "@/components/gallery/FilmExtras";
 import { galleryPreview, parseFilmExtras, FilmExtra } from "@/lib/gallery-extras";
-import { balanceColumns, sortByName } from "@/lib/gallery-media";
+import { balanceColumns, readyPrefix, sortByName } from "@/lib/gallery-media";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import dibondImage from "@/assets/gallery-dibond.jpg";
 import printsImage from "@/assets/gallery-prints.jpg";
@@ -186,12 +186,15 @@ const GalleryContent = () => {
   const ratiosRef = useRef<Record<string, number>>({});
   const pendingRatios = useRef<Record<string, number>>({});
   const ratioTimer = useRef<number | null>(null);
+  const [failed, setFailed] = useState<Set<string>>(() => new Set());
   const ratioKeyRef = useRef(ratioKey);
   ratioKeyRef.current = ratioKey;
 
   useEffect(() => {
     let cached: Record<string, number> = {};
-    try { cached = ratioKey ? JSON.parse(sessionStorage.getItem(ratioKey) ?? "{}") ?? {} : {}; } catch { cached = {}; }
+    try { cached = ratioKey ? JSON.parse(localStorage.getItem(ratioKey) ?? "{}") ?? {} : {}; } catch { cached = {}; }
+    if (!cached || typeof cached !== "object" || Array.isArray(cached)) cached = {};
+    setFailed(new Set());
     pendingRatios.current = {};
     ratiosRef.current = cached;
     setRatios(cached);
@@ -207,7 +210,12 @@ const GalleryContent = () => {
       pendingRatios.current = {};
       ratiosRef.current = next;
       setRatios(next);
-      try { if (ratioKeyRef.current) sessionStorage.setItem(ratioKeyRef.current, JSON.stringify(next)); } catch { /* storage unavailable */ }
+      try {
+        if (ratioKeyRef.current) {
+          const entries = Object.entries(next);
+          localStorage.setItem(ratioKeyRef.current, JSON.stringify(entries.length > 2000 ? Object.fromEntries(entries.slice(-2000)) : next));
+        }
+      } catch { /* storage unavailable or full */ }
     }, 150);
   }).current;
 
@@ -216,22 +224,33 @@ const GalleryContent = () => {
   useEffect(() => {
     let cancelled = false;
     let cursor = 0;
+    const probeOne = (path: string, attempt: number, done: () => void) => {
+      const probe = new Image();
+      probe.decoding = "async";
+      probe.onload = () => { noteRatio(path, probe.naturalWidth, probe.naturalHeight); done(); };
+      probe.onerror = () => {
+        if (cancelled) return;
+        if (attempt < 2) return void window.setTimeout(() => !cancelled && probeOne(path, attempt + 1, done), 1500);
+        // A photo that cannot load is left out of the grid so it never blocks the ones after it.
+        setFailed((prev) => new Set(prev).add(path));
+        done();
+      };
+      probe.src = img(path, "w640h480");
+    };
     const next = () => {
       if (cancelled) return;
       while (cursor < photos.length && (ratiosRef.current[photos[cursor].path] || pendingRatios.current[photos[cursor].path])) cursor++;
       if (cursor >= photos.length) return;
       const path = photos[cursor++].path;
-      const probe = new Image();
-      probe.decoding = "async";
-      probe.onload = () => { noteRatio(path, probe.naturalWidth, probe.naturalHeight); next(); };
-      probe.onerror = next;
-      probe.src = img(path, "w640h480");
+      probeOne(path, 0, next);
     };
     for (let i = 0; i < 6; i++) next();
     return () => { cancelled = true; };
   }, [photos, ratioKey, noteRatio]);
 
-  const masonry = useMemo(() => balanceColumns(photos, masonryColumns, (p) => ratios[p.path]), [photos, ratios, masonryColumns]);
+  // Only the unbroken run of measured photos is placed, so a photo never changes place once shown.
+  const readyCount = useMemo(() => readyPrefix(photos, (p) => ratios[p.path] > 0 || failed.has(p.path)), [photos, ratios, failed]);
+  const masonry = useMemo(() => balanceColumns(photos.slice(0, readyCount), masonryColumns, (p) => ratios[p.path]), [photos, readyCount, ratios, masonryColumns]);
   const selectedPhotos = useMemo(() => photos.filter((photo) => selected.has(photo.path)), [photos, selected]);
   const allPhotos = useMemo(() => Object.values(covers).flat(), [covers]);
   const hero = allPhotos.find((photo) => photo.path === g?.cover) ?? allPhotos[0];
@@ -414,12 +433,13 @@ const GalleryContent = () => {
               </div>
             </div>
              {pendingProduct && <div className="gal-product-prompt"><span>{t("Wählt jetzt die Fotos für", "Now select photos for")} <strong>{products.find((item) => item.id === pendingProduct)?.title}</strong>. {t("Jedes ausgewählte Foto entspricht einem Produkt.", "Each selected photo equals one product.")}</span><button onClick={() => setPendingProduct(null)}><X size={16} /></button></div>}
+            {photos.length > 0 && readyCount === 0 && <p className="gal-loading gal-grid-loading">{t("Lädt …", "Loading …")}</p>}
             <div className="gal-masonry">
               {masonry.map((column, c) => (
                 <div className="gal-masonry-col" key={c}>
               {column.map(({ item: p, index }) => (
-                <figure key={p.path} className={selected.has(p.path) ? "is-sel" : ""}>
-                   <img src={img(p.path, "w640h480")} alt={p.name} loading="lazy" decoding="async" onLoad={(e) => noteRatio(p.path, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)} onClick={() => setLightbox(index)} />
+                <figure key={p.path} className={selected.has(p.path) ? "is-sel" : ""} style={{ aspectRatio: `1 / ${ratios[p.path]}` }}>
+                   <img src={img(p.path, "w640h480")} alt={p.name} decoding="async" ref={(el) => { if (el?.complete && el.naturalWidth) el.classList.add("is-in"); }} onLoad={(e) => { e.currentTarget.classList.add("is-in"); noteRatio(p.path, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight); }} onClick={() => setLightbox(index)} />
                   <button className="gal-check" aria-label={t("Auswählen", "Select")} onClick={() => toggle(p.path)}>
                     {selected.has(p.path) ? <Check size={15} /> : <Heart size={14} />}
                   </button>

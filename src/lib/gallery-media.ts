@@ -31,18 +31,29 @@ export function sortByName<T extends { name: string }>(entries: T[]): T[] {
 }
 
 /** Round-robin split into columns so a masonry grid reads left-to-right; each entry keeps its index in the original order. */
-export const DEFAULT_PHOTO_RATIO = 0.667;
 
 /** Height-balanced masonry that keeps reading order: each item goes to the shortest column so far (leftmost on a tie). */
+/** Length of the leading run of items that are settled; only that prefix may be placed. */
+export function readyPrefix<T>(items: T[], isKnown: (item: T) => boolean): number {
+  let count = 0;
+  while (count < items.length && isKnown(items[count])) count++;
+  return count;
+}
+
+/**
+ * Greedy shortest-column placement (leftmost on a tie). Each item's column depends only on the items before it,
+ * so placing a longer prefix never moves an item already placed. Items without a usable ratio are left out.
+ */
 export function balanceColumns<T>(items: T[], columnCount: number, ratioOf: (item: T) => number | undefined): { item: T; index: number }[][] {
   const count = Math.max(1, Math.floor(columnCount));
   const columns: { item: T; index: number }[][] = Array.from({ length: count }, () => []);
   const heights = new Array(count).fill(0);
   items.forEach((item, index) => {
+    const ratio = ratioOf(item);
+    if (!ratio || ratio <= 0 || !Number.isFinite(ratio)) return;
     let target = 0;
     for (let c = 1; c < count; c++) if (heights[c] < heights[target] - 1e-9) target = c;
-    const ratio = ratioOf(item);
-    heights[target] += ratio && ratio > 0 && Number.isFinite(ratio) ? ratio : DEFAULT_PHOTO_RATIO;
+    heights[target] += ratio;
     columns[target].push({ item, index });
   });
   return columns;

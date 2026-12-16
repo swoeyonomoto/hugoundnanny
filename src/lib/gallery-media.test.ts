@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { balanceColumns, dropboxVideoUrl, gallerySlug, sortByName, validGalleryFilm, validGalleryFolder } from "./gallery-media";
+import { balanceColumns, readyPrefix, dropboxVideoUrl, gallerySlug, sortByName, validGalleryFilm, validGalleryFolder } from "./gallery-media";
 
 describe("client gallery sources", () => {
   it("plays Dropbox shared files directly, preserving their access parameter", () => {
@@ -33,8 +33,8 @@ describe("sortByName", () => {
 });
 
 describe("balanceColumns", () => {
-  it("reads left to right with original indexes while ratios are unknown", () => {
-    const cols = balanceColumns(["1", "2", "3", "4", "5"], 3, () => undefined);
+  it("reads left to right with original indexes when photos share a shape", () => {
+    const cols = balanceColumns(["1", "2", "3", "4", "5"], 3, () => 0.667);
     expect(cols.map((c) => c.map((e) => e.item))).toEqual([["1", "4"], ["2", "5"], ["3"]]);
     expect(cols[1][1].index).toBe(4);
   });
@@ -49,5 +49,26 @@ describe("balanceColumns", () => {
     const ratio = (i: number) => (i % 3 === 0 ? 1.5 : 0.667);
     const heights = balanceColumns(items, 3, ratio).map((c) => c.reduce((sum, e) => sum + ratio(e.item), 0));
     expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1.5);
+  });
+  it("never places a photo whose size is unknown", () => {
+    const cols = balanceColumns(["a", "b", "c"], 3, (k) => (k === "b" ? undefined : 1));
+    expect(cols.map((c) => c.map((e) => e.index))).toEqual([[0], [2], []]);
+  });
+  it("never moves a placed photo when later photos are added", () => {
+    const items = Array.from({ length: 120 }, (_, i) => i);
+    const ratio = (i: number) => [1.5, 0.667, 0.75, 1.33, 0.56][(i * 7) % 5];
+    const full = balanceColumns(items, 3, ratio).map((c) => c.map((e) => e.index));
+    for (const n of [1, 7, 40, 119]) {
+      const part = balanceColumns(items.slice(0, n), 3, ratio).map((c) => c.map((e) => e.index));
+      part.forEach((col, c) => expect(full[c].slice(0, col.length)).toEqual(col));
+    }
+  });
+});
+describe("readyPrefix", () => {
+  it("stops at the first photo that is not measured yet", () => {
+    const known = new Set([0, 1, 2, 4, 5]);
+    expect(readyPrefix([0, 1, 2, 3, 4, 5], (i) => known.has(i))).toBe(3);
+    expect(readyPrefix([3, 0], (i) => known.has(i))).toBe(0);
+    expect(readyPrefix([0, 1], (i) => known.has(i))).toBe(2);
   });
 });

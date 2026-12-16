@@ -1392,9 +1392,14 @@ footer {
 .gal-masonry-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .gal-masonry figure { position: relative; width: 100%; margin: 0; overflow: hidden; background: hsl(var(--gal-panel)); }
 .gal-masonry img { width: 100%; display: block; cursor: zoom-in; transition: transform .65s ease, opacity .25s; }
-.gal-masonry figure > img { height: auto; }
+.gal-masonry figure > img { height: 100%; object-fit: cover; }
 .gal-masonry figure:hover img { transform: scale(1.018); }
 .gal-masonry figure.is-sel img { opacity: .7; }
+.gal-masonry figure > img:not(.is-in) { opacity: 0; }
+.gal-masonry figure > img.is-in { animation: gal-photo-in .6s ease; }
+@keyframes gal-photo-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gal-masonry figure > img.is-in { animation: none; } }
+.gal-grid-loading { padding: 40px 0 120px; }
 .gal-check { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; border: 1px solid hsl(var(--gal-paper)); background: hsl(var(--gal-ink) / .34); color: hsl(var(--gal-paper)); opacity: 0; transform: translateY(-5px); transition: .25s ease; }
 .gal-masonry figure:hover .gal-check, .gal-masonry figure.is-sel .gal-check { opacity: 1; transform: none; }
 .gal-masonry figure.is-sel .gal-check { background: hsl(var(--gal-accent)); }
