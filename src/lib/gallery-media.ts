@@ -31,9 +31,19 @@ export function sortByName<T extends { name: string }>(entries: T[]): T[] {
 }
 
 /** Round-robin split into columns so a masonry grid reads left-to-right; each entry keeps its index in the original order. */
-export function distributeColumns<T>(items: T[], columnCount: number): { item: T; index: number }[][] {
+export const DEFAULT_PHOTO_RATIO = 0.667;
+
+/** Height-balanced masonry that keeps reading order: each item goes to the shortest column so far (leftmost on a tie). */
+export function balanceColumns<T>(items: T[], columnCount: number, ratioOf: (item: T) => number | undefined): { item: T; index: number }[][] {
   const count = Math.max(1, Math.floor(columnCount));
   const columns: { item: T; index: number }[][] = Array.from({ length: count }, () => []);
-  items.forEach((item, index) => columns[index % count].push({ item, index }));
+  const heights = new Array(count).fill(0);
+  items.forEach((item, index) => {
+    let target = 0;
+    for (let c = 1; c < count; c++) if (heights[c] < heights[target] - 1e-9) target = c;
+    const ratio = ratioOf(item);
+    heights[target] += ratio && ratio > 0 && Number.isFinite(ratio) ? ratio : DEFAULT_PHOTO_RATIO;
+    columns[target].push({ item, index });
+  });
   return columns;
 }

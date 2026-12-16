@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { distributeColumns, dropboxVideoUrl, gallerySlug, sortByName, validGalleryFilm, validGalleryFolder } from "./gallery-media";
+import { balanceColumns, dropboxVideoUrl, gallerySlug, sortByName, validGalleryFilm, validGalleryFolder } from "./gallery-media";
 
 describe("client gallery sources", () => {
   it("plays Dropbox shared files directly, preserving their access parameter", () => {
@@ -32,11 +32,22 @@ describe("sortByName", () => {
   });
 });
 
-describe("distributeColumns", () => {
-  it("fills columns left to right and keeps original indexes", () => {
-    const cols = distributeColumns(["1", "2", "3", "4", "5"], 3);
+describe("balanceColumns", () => {
+  it("reads left to right with original indexes while ratios are unknown", () => {
+    const cols = balanceColumns(["1", "2", "3", "4", "5"], 3, () => undefined);
     expect(cols.map((c) => c.map((e) => e.item))).toEqual([["1", "4"], ["2", "5"], ["3"]]);
     expect(cols[1][1].index).toBe(4);
-    expect(distributeColumns(["1", "2", "3"], 2).map((c) => c.map((e) => e.item))).toEqual([["1", "3"], ["2"]]);
+  });
+  it("places each photo in the shortest column, leftmost on a tie", () => {
+    const ratios: Record<string, number> = { a: 1.5, b: 0.667, c: 0.667, d: 0.667, e: 0.667, f: 0.667 };
+    const cols = balanceColumns(Object.keys(ratios), 3, (k) => ratios[k]);
+    expect(cols.map((c) => c.map((e) => e.item))).toEqual([["a"], ["b", "d", "f"], ["c", "e"]]);
+    expect(cols[1][2].index).toBe(5);
+  });
+  it("keeps column heights close over a long mixed folder", () => {
+    const items = Array.from({ length: 300 }, (_, i) => i);
+    const ratio = (i: number) => (i % 3 === 0 ? 1.5 : 0.667);
+    const heights = balanceColumns(items, 3, ratio).map((c) => c.reduce((sum, e) => sum + ratio(e.item), 0));
+    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1.5);
   });
 });

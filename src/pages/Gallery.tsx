@@ -10,7 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import FilmView, { Film, parseFilms } from "@/components/gallery/FilmView";
 import FilmExtras from "@/components/gallery/FilmExtras";
 import { galleryPreview, parseFilmExtras, FilmExtra } from "@/lib/gallery-extras";
-import { distributeColumns, sortByName } from "@/lib/gallery-media";
+import { balanceColumns, sortByName } from "@/lib/gallery-media";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import dibondImage from "@/assets/gallery-dibond.jpg";
 import printsImage from "@/assets/gallery-prints.jpg";
@@ -181,6 +181,57 @@ const GalleryContent = () => {
   }, []);
 
   const photos = useMemo(() => (open ? covers[open.path] ?? [] : []), [open, covers]);
+  const ratioKey = g?.path ? `gal-ratios:${g.path}` : null;
+  const [ratios, setRatios] = useState<Record<string, number>>({});
+  const ratiosRef = useRef<Record<string, number>>({});
+  const pendingRatios = useRef<Record<string, number>>({});
+  const ratioTimer = useRef<number | null>(null);
+  const ratioKeyRef = useRef(ratioKey);
+  ratioKeyRef.current = ratioKey;
+
+  useEffect(() => {
+    let cached: Record<string, number> = {};
+    try { cached = ratioKey ? JSON.parse(sessionStorage.getItem(ratioKey) ?? "{}") ?? {} : {}; } catch { cached = {}; }
+    pendingRatios.current = {};
+    ratiosRef.current = cached;
+    setRatios(cached);
+  }, [ratioKey]);
+
+  const noteRatio = useRef((path: string, width: number, height: number) => {
+    if (!width || !height || ratiosRef.current[path] || pendingRatios.current[path]) return;
+    pendingRatios.current[path] = height / width;
+    if (ratioTimer.current !== null) return;
+    ratioTimer.current = window.setTimeout(() => {
+      ratioTimer.current = null;
+      const next = { ...ratiosRef.current, ...pendingRatios.current };
+      pendingRatios.current = {};
+      ratiosRef.current = next;
+      setRatios(next);
+      try { if (ratioKeyRef.current) sessionStorage.setItem(ratioKeyRef.current, JSON.stringify(next)); } catch { /* storage unavailable */ }
+    }, 150);
+  }).current;
+
+  useEffect(() => () => { if (ratioTimer.current !== null) window.clearTimeout(ratioTimer.current); }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    let cursor = 0;
+    const next = () => {
+      if (cancelled) return;
+      while (cursor < photos.length && (ratiosRef.current[photos[cursor].path] || pendingRatios.current[photos[cursor].path])) cursor++;
+      if (cursor >= photos.length) return;
+      const path = photos[cursor++].path;
+      const probe = new Image();
+      probe.decoding = "async";
+      probe.onload = () => { noteRatio(path, probe.naturalWidth, probe.naturalHeight); next(); };
+      probe.onerror = next;
+      probe.src = img(path, "w640h480");
+    };
+    for (let i = 0; i < 6; i++) next();
+    return () => { cancelled = true; };
+  }, [photos, ratioKey, noteRatio]);
+
+  const masonry = useMemo(() => balanceColumns(photos, masonryColumns, (p) => ratios[p.path]), [photos, ratios, masonryColumns]);
   const selectedPhotos = useMemo(() => photos.filter((photo) => selected.has(photo.path)), [photos, selected]);
   const allPhotos = useMemo(() => Object.values(covers).flat(), [covers]);
   const hero = allPhotos.find((photo) => photo.path === g?.cover) ?? allPhotos[0];
@@ -364,11 +415,11 @@ const GalleryContent = () => {
             </div>
              {pendingProduct && <div className="gal-product-prompt"><span>{t("Wählt jetzt die Fotos für", "Now select photos for")} <strong>{products.find((item) => item.id === pendingProduct)?.title}</strong>. {t("Jedes ausgewählte Foto entspricht einem Produkt.", "Each selected photo equals one product.")}</span><button onClick={() => setPendingProduct(null)}><X size={16} /></button></div>}
             <div className="gal-masonry">
-              {distributeColumns(photos, masonryColumns).map((column, c) => (
+              {masonry.map((column, c) => (
                 <div className="gal-masonry-col" key={c}>
               {column.map(({ item: p, index }) => (
                 <figure key={p.path} className={selected.has(p.path) ? "is-sel" : ""}>
-                   <img src={img(p.path, "w640h480")} srcSet={`${img(p.path, "w480h320")} 480w, ${img(p.path, "w640h480")} 640w`} sizes="(max-width: 700px) 50vw, 33vw" alt={p.name} loading="lazy" decoding="async" onClick={() => setLightbox(index)} />
+                   <img src={img(p.path, "w640h480")} alt={p.name} loading="lazy" decoding="async" onLoad={(e) => noteRatio(p.path, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)} onClick={() => setLightbox(index)} />
                   <button className="gal-check" aria-label={t("Auswählen", "Select")} onClick={() => toggle(p.path)}>
                     {selected.has(p.path) ? <Check size={15} /> : <Heart size={14} />}
                   </button>
