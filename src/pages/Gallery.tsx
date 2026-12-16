@@ -3,6 +3,7 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Check, ChevronLeft, ChevronRight, Download, Heart, Menu, Minus, Plus, ShoppingBag, X } from "lucide-react";
 import { LanguageProvider, useLang } from "@/contexts/LanguageContext";
+import LightboxImage from "@/components/gallery/LightboxImage";
 import { loadGalleryLanguage } from "@/lib/gallery-settings";
 import RevealOnScroll from "@/components/RevealOnScroll";
 import Footer from "@/components/sections/Footer";
@@ -534,7 +535,7 @@ const GalleryContent = () => {
 
       {lightbox !== null && photos[lightbox] && (
         <div className="gal-lightbox" onClick={() => setLightbox(null)}>
-          <img src={img(photos[lightbox].path, "w2048h1536")} alt="" onClick={(e) => e.stopPropagation()} />
+          <LightboxImage small={img(photos[lightbox].path, "w640h480")} large={img(photos[lightbox].path, "w2048h1536")} preload={photos.length > 1 ? [photos[(lightbox + 1) % photos.length], photos[(lightbox - 1 + photos.length) % photos.length]].map((p) => img(p.path, "w2048h1536")) : []} />
           <button className="gal-lb-close" onClick={() => setLightbox(null)} aria-label={t("Schließen", "Close")}><X /></button>
           <button className="gal-lb-prev" onClick={(e) => { e.stopPropagation(); setLightbox((lightbox - 1 + photos.length) % photos.length); }}><ChevronLeft /></button>
           <button className="gal-lb-next" onClick={(e) => { e.stopPropagation(); setLightbox((lightbox + 1) % photos.length); }}><ChevronRight /></button>
