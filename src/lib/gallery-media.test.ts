@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dropboxVideoUrl, gallerySlug, sortByName, validGalleryFilm, validGalleryFolder } from "./gallery-media";
+import { distributeColumns, dropboxVideoUrl, gallerySlug, sortByName, validGalleryFilm, validGalleryFolder } from "./gallery-media";
 
 describe("client gallery sources", () => {
   it("plays Dropbox shared files directly, preserving their access parameter", () => {
@@ -29,5 +29,14 @@ describe("sortByName", () => {
   it("keeps photos chronological by file name, numbers counted naturally", () => {
     const names = ["HN_0010.jpg", "HN_0002.jpg", "hn_0001.JPG", "HN_100.jpg", "HN_9.jpg"].map((name) => ({ name }));
     expect(sortByName(names).map((e) => e.name)).toEqual(["hn_0001.JPG", "HN_0002.jpg", "HN_9.jpg", "HN_0010.jpg", "HN_100.jpg"]);
+  });
+});
+
+describe("distributeColumns", () => {
+  it("fills columns left to right and keeps original indexes", () => {
+    const cols = distributeColumns(["1", "2", "3", "4", "5"], 3);
+    expect(cols.map((c) => c.map((e) => e.item))).toEqual([["1", "4"], ["2", "5"], ["3"]]);
+    expect(cols[1][1].index).toBe(4);
+    expect(distributeColumns(["1", "2", "3"], 2).map((c) => c.map((e) => e.item))).toEqual([["1", "3"], ["2"]]);
   });
 });

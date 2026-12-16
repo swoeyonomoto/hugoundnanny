@@ -1388,8 +1388,9 @@ footer {
 .gal-actions button:last-child { background: hsl(var(--gal-ink)); color: hsl(var(--gal-paper)); }
 .gal-product-prompt { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 0 0 24px; padding: 14px 18px; background: hsl(var(--gal-panel)); font-size: 12px; }
 .gal-product-prompt button { width: 28px; height: 28px; display: grid; place-items: center; }
-.gal-masonry { columns: 3; column-gap: 10px; }
-.gal-masonry figure { position: relative; width: 100%; break-inside: avoid; margin: 0 0 10px; overflow: hidden; background: hsl(var(--gal-panel)); }
+.gal-masonry { display: flex; gap: 10px; align-items: flex-start; }
+.gal-masonry-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.gal-masonry figure { position: relative; width: 100%; margin: 0; overflow: hidden; background: hsl(var(--gal-panel)); }
 .gal-masonry img { width: 100%; display: block; cursor: zoom-in; transition: transform .65s ease, opacity .25s; }
 .gal-masonry figure > img { height: auto; }
 .gal-masonry figure:hover img { transform: scale(1.018); }
@@ -1495,8 +1496,7 @@ footer {
   .gal-bar { grid-template-columns: 1fr; }
   .gal-actions { width: 100%; }
   .gal-actions button { flex: 1; }
-  .gal-masonry { columns: 2; column-gap: 6px; }
-  .gal-masonry figure { margin-bottom: 6px; }
+  .gal-masonry, .gal-masonry-col { gap: 6px; }
   .gal-check { opacity: 1; transform: none; width: 29px; height: 29px; top: 7px; right: 7px; }
   .gal-shop { padding: 72px 18px 100px; }
   .gal-shop-heading { grid-template-columns: 1fr; gap: 22px; margin-bottom: 40px; }

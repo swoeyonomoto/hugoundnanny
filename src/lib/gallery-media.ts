@@ -29,3 +29,11 @@ const byName = new Intl.Collator(undefined, { numeric: true, sensitivity: "base"
 export function sortByName<T extends { name: string }>(entries: T[]): T[] {
   return [...entries].sort((a, b) => byName.compare(a.name, b.name));
 }
+
+/** Round-robin split into columns so a masonry grid reads left-to-right; each entry keeps its index in the original order. */
+export function distributeColumns<T>(items: T[], columnCount: number): { item: T; index: number }[][] {
+  const count = Math.max(1, Math.floor(columnCount));
+  const columns: { item: T; index: number }[][] = Array.from({ length: count }, () => []);
+  items.forEach((item, index) => columns[index % count].push({ item, index }));
+  return columns;
+}

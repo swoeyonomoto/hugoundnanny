@@ -10,7 +10,8 @@ import { supabase } from "@/integrations/supabase/client";
 import FilmView, { Film, parseFilms } from "@/components/gallery/FilmView";
 import FilmExtras from "@/components/gallery/FilmExtras";
 import { galleryPreview, parseFilmExtras, FilmExtra } from "@/lib/gallery-extras";
-import { sortByName } from "@/lib/gallery-media";
+import { distributeColumns, sortByName } from "@/lib/gallery-media";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import dibondImage from "@/assets/gallery-dibond.jpg";
 import printsImage from "@/assets/gallery-prints.jpg";
 import printPackImage from "@/assets/gallery-print-pack.jpg";
@@ -78,6 +79,7 @@ const GalleryContent = () => {
   const [open, setOpen] = useState<Entry | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [lightbox, setLightbox] = useState<number | null>(null);
+  const masonryColumns = useMediaQuery("(max-width: 700px)") ? 2 : 3;
   const [busy, setBusy] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
   const [selectionName, setSelectionName] = useState("");
@@ -362,16 +364,18 @@ const GalleryContent = () => {
             </div>
              {pendingProduct && <div className="gal-product-prompt"><span>{t("Wählt jetzt die Fotos für", "Now select photos for")} <strong>{products.find((item) => item.id === pendingProduct)?.title}</strong>. {t("Jedes ausgewählte Foto entspricht einem Produkt.", "Each selected photo equals one product.")}</span><button onClick={() => setPendingProduct(null)}><X size={16} /></button></div>}
             <div className="gal-masonry">
-              {photos.map((p) => {
-                const index = photos.findIndex((photo) => photo.path === p.path);
-                return (
+              {distributeColumns(photos, masonryColumns).map((column, c) => (
+                <div className="gal-masonry-col" key={c}>
+              {column.map(({ item: p, index }) => (
                 <figure key={p.path} className={selected.has(p.path) ? "is-sel" : ""}>
                    <img src={img(p.path, "w640h480")} srcSet={`${img(p.path, "w480h320")} 480w, ${img(p.path, "w640h480")} 640w`} sizes="(max-width: 700px) 50vw, 33vw" alt={p.name} loading="lazy" decoding="async" onClick={() => setLightbox(index)} />
                   <button className="gal-check" aria-label={t("Auswählen", "Select")} onClick={() => toggle(p.path)}>
                     {selected.has(p.path) ? <Check size={15} /> : <Heart size={14} />}
                   </button>
                 </figure>
-              )})}
+              ))}
+                </div>
+              ))}
             </div>
           </>}
       </main>}
