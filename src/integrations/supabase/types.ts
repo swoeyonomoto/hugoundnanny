@@ -743,6 +743,36 @@ export type Database = {
         }
         Relationships: []
       }
+      hn_gallery_settings: {
+        Row: {
+          created_at: string
+          gallery_id: string
+          language: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          gallery_id: string
+          language?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          gallery_id?: string
+          language?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hn_gallery_settings_gallery_id_fkey"
+            columns: ["gallery_id"]
+            isOneToOne: true
+            referencedRelation: "gallery_configs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       jr_early_access: {
         Row: {
           created_at: string
