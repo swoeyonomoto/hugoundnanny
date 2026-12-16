@@ -9,6 +9,7 @@ import NewGalleryForm from "@/components/gallery/NewGalleryForm";
 import FilmExtrasEditor from "@/components/gallery/FilmExtrasEditor";
 import { parseFilmExtras, withFilmExtras } from "@/lib/gallery-extras";
 import { validGalleryFilm, validGalleryFolder } from "@/lib/gallery-media";
+import { GalleryLanguage, loadGalleryLanguages, saveGalleryLanguage } from "@/lib/gallery-settings";
 import "@/styles/admin-workspace.css";
 
 type Entry = { tag: string; name: string; path: string };
@@ -51,6 +52,7 @@ export default function GalleryAdmin() {
   const [galleries, setGalleries] = useState<GalleryConfig[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [activeId, setActiveId] = useState("");
+  const [languages, setLanguages] = useState<Record<string, GalleryLanguage>>({});
   const [photos, setPhotos] = useState<Entry[]>([]);
   const gallery = galleries.find((item) => item.id === activeId);
 
@@ -61,6 +63,7 @@ export default function GalleryAdmin() {
     ]);
     setGalleries(galleryData ?? []);
     setProducts(productData ?? []);
+    setLanguages(await loadGalleryLanguages());
     setActiveId((current) => current || galleryData?.[0]?.id || "");
   };
 
@@ -114,7 +117,9 @@ export default function GalleryAdmin() {
     if (parseFilms(gallery.films).some((film) => !validGalleryFilm(film.url))) return setMessage("Bitte gültige Dropbox-Dateilinks oder Wistia-Links für die Filme eingeben.");
     const { id, ...changes } = gallery;
     const { error } = await supabase.from("gallery_configs").update(changes as never).eq("id", id);
-    setMessage(error ? "Galerie konnte nicht gespeichert werden." : "Galerie gespeichert.");
+    if (error) return setMessage("Galerie konnte nicht gespeichert werden.");
+    const languageSaved = await saveGalleryLanguage(id, languages[id] ?? "en");
+    setMessage(languageSaved ? "Galerie gespeichert." : "Galerie gespeichert, aber die Sprache konnte nicht gespeichert werden.");
   };
 
   const saveProduct = async (product: Product) => {
@@ -151,6 +156,7 @@ export default function GalleryAdmin() {
             <label>URL-Name<input value={gallery.slug} onChange={(e) => updateGallery("slug", e.target.value)} /></label>
             <label>Dropbox-Ordner<input value={gallery.dropbox_path} onChange={(e) => updateGallery("dropbox_path", e.target.value)} /></label>
             <label className="ga-check-label"><input type="checkbox" checked={gallery.active} onChange={(e) => updateGallery("active", e.target.checked)} /> Galerie aktiv</label>
+            <label>Sprache der Galerie<select value={languages[gallery.id] ?? "en"} onChange={(e) => setLanguages((items) => ({ ...items, [gallery.id]: e.target.value as GalleryLanguage }))}><option value="de">Deutsch</option><option value="en">English</option></select></label>
             <label>Label Deutsch<input value={gallery.story_label_de} onChange={(e) => updateGallery("story_label_de", e.target.value)} /></label>
             <label>Label Englisch<input value={gallery.story_label_en} onChange={(e) => updateGallery("story_label_en", e.target.value)} /></label>
             <label className="ga-wide">Überschrift Deutsch<input value={gallery.story_heading_de} onChange={(e) => updateGallery("story_heading_de", e.target.value)} /></label>

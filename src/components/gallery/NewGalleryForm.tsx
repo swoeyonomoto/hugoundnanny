@@ -2,6 +2,7 @@ import { FormEvent, useState } from "react";
 import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { GalleryLanguage, saveGalleryLanguage } from "@/lib/gallery-settings";
 import { gallerySlug, validGalleryFilm, validGalleryFolder } from "@/lib/gallery-media";
 
 type Props = { onCreated: (id: string) => Promise<void>; onCancel: () => void };
@@ -14,6 +15,7 @@ export default function NewGalleryForm({ onCreated, onCancel }: Props) {
   const [folder, setFolder] = useState("");
   const [video, setVideo] = useState("");
   const [hasPhotos, setHasPhotos] = useState(true);
+  const [language, setLanguage] = useState<GalleryLanguage>("en");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -35,7 +37,7 @@ export default function NewGalleryForm({ onCreated, onCancel }: Props) {
         story_heading_de: names.trim(), story_heading_en: names.trim(),
       }).select("id").single();
       if (saveError) { setError(saveError.code === "23505" ? "Dieser URL-Name ist bereits vergeben." : `Galerie konnte nicht erstellt werden: ${saveError.message}`); return; }
-      if (data) await onCreated(data.id);
+      if (data) { await saveGalleryLanguage(data.id, language); await onCreated(data.id); }
     } catch {
       setError("Galerie konnte nicht geladen werden. Bitte erneut versuchen.");
     } finally { setSaving(false); }
@@ -48,6 +50,7 @@ export default function NewGalleryForm({ onCreated, onCancel }: Props) {
       <label>URL-Name<input required value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="karo-amir" /></label>
       <label>Datum<input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
       <label>Ort<input value={location} onChange={(e) => setLocation(e.target.value)} /></label>
+      <label>Sprache der Galerie<select value={language} onChange={(e) => setLanguage(e.target.value as GalleryLanguage)}><option value="de">Deutsch</option><option value="en">English</option></select></label>
       <label className="ga-check-label ga-wide"><input type="checkbox" checked={hasPhotos} onChange={(e) => setHasPhotos(e.target.checked)} /> Foto-Galerie anzeigen</label>
       {hasPhotos && <label className="ga-wide">Dropbox-Ordner für Fotos<input required value={folder} placeholder="/2026/Karo_Amir" onChange={(e) => setFolder(e.target.value)} /></label>}
       <label className="ga-wide">Dropbox-Dateilink oder Wistia-Link für den Film<input type="text" value={video} placeholder="https://www.dropbox.com/scl/fi/…/film.mp4?…" onChange={(e) => setVideo(e.target.value)} /></label>

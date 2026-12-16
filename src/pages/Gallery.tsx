@@ -3,6 +3,7 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Check, ChevronLeft, ChevronRight, Download, Heart, Menu, Minus, Plus, ShoppingBag, X } from "lucide-react";
 import { LanguageProvider, useLang } from "@/contexts/LanguageContext";
+import { loadGalleryLanguage } from "@/lib/gallery-settings";
 import RevealOnScroll from "@/components/RevealOnScroll";
 import Footer from "@/components/sections/Footer";
 import SEO from "@/components/SEO";
@@ -69,7 +70,7 @@ async function download(e: Entry) {
 }
 
 const GalleryContent = () => {
-  const { t } = useLang();
+  const { t, setLang } = useLang();
   const { slug = "" } = useParams();
   const [gallery, setGallery] = useState(GALLERIES[slug]);
   const g = gallery;
@@ -104,7 +105,9 @@ const GalleryContent = () => {
   const [mode, setMode] = useState<"photos" | "film">("photos");
 
   useEffect(() => {
-    supabase.from("gallery_configs").select("*").eq("slug", slug).eq("active", true).maybeSingle().then(({ data }) => {
+    supabase.from("gallery_configs").select("*").eq("slug", slug).eq("active", true).maybeSingle().then(async ({ data }) => {
+      // Wait for the gallery language too, so the copy never flashes in the wrong language
+      if (data) setLang(await loadGalleryLanguage(data.id));
       setConfigChecked(true);
       if (!data) return;
       const d = data as typeof data & { films?: unknown; film_image_paths?: string[]; has_photos?: boolean };
@@ -366,7 +369,7 @@ const GalleryContent = () => {
     }
   };
 
-  if (!g && !configChecked) return <div className="gal-empty" aria-busy="true" />;
+  if (!configChecked) return <div className="gal-empty" aria-busy="true" />;
   if (!g)
     return (
       <div className="gal-empty">
@@ -476,11 +479,11 @@ const GalleryContent = () => {
 
       {selectedPhotos.length > 0 && <aside className="gal-tray" aria-label={t("Fotoauswahl", "Photo selection")}>
         <div className="gal-tray-thumbs">{selectedPhotos.slice(0, 7).map((photo) => <img key={photo.path} src={img(photo.path, "w480h320")} alt="" />)}{selectedPhotos.length > 7 && <span>+{selectedPhotos.length - 7}</span>}</div>
-        <strong>{selectedPhotos.length} {t("ausgewählt", "selected")}</strong>
+        <div className="gal-tray-count"><strong>{selectedPhotos.length} {t("ausgewählt", "selected")}</strong><span className="gal-tray-hint">{t("Macht etwas Bleibendes daraus: Prints, Wandbilder & Alben.", "Make them last: prints, wall art & albums.")}</span></div>
         <div className="gal-tray-actions">
           <button onClick={() => downloadMany(selectedPhotos)}><Download size={15} />{t("Download", "Download")}</button>
           <button onClick={() => setSaveOpen(true)}>{t("Speichern", "Save")}</button>
-          {pendingProduct ? <button className="gal-tray-primary" onClick={() => addToCart(pendingProduct)}><ShoppingBag size={15} />{t("Zum Warenkorb", "Add to bag")}</button> : <a className="gal-tray-primary" href="#shop">{t("Mit Auswahl shoppen", "Shop selection")}</a>}
+          {pendingProduct ? <button className="gal-tray-primary" onClick={() => addToCart(pendingProduct)}><ShoppingBag size={15} />{t("Zum Warenkorb", "Add to bag")}</button> : <a className="gal-tray-primary" href="#shop"><ShoppingBag size={15} /><span className="gal-tray-long">{t("Als Print oder Album bestellen", "Order as prints or album")}</span><span className="gal-tray-short">{t("Print / Album bestellen", "Order prints / album")}</span></a>}
         </div>
       </aside>}
 
