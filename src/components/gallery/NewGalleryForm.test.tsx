@@ -18,9 +18,11 @@ describe("new client gallery", () => {
     fireEvent.change(screen.getByLabelText("Namen"), { target: { value: "Karo + Amir" } });
     fireEvent.change(screen.getByLabelText("Dropbox-Ordner für Fotos"), { target: { value: "/2026/Karo_Amir" } });
     fireEvent.change(screen.getByLabelText("Dropbox-Dateilink oder Wistia-Link für den Film"), { target: { value: "https://www.dropbox.com/s/abc/film.mp4?dl=0" } });
+    fireEvent.change(screen.getByLabelText("Eigene Überschrift"), { target: { value: "Our story in 30 minutes" } });
+    fireEvent.change(screen.getByLabelText("Typ"), { target: { value: "documentary" } });
     fireEvent.click(screen.getByRole("button", { name: "Galerie als Entwurf erstellen" }));
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith("created-gallery"));
-    expect(insert).toHaveBeenCalledWith(expect.objectContaining({ couple_name: "Karo + Amir", slug: "karo-amir", active: false, has_photos: true, dropbox_path: "/2026/Karo_Amir", films: [expect.objectContaining({ kind: "highlight", url: "https://www.dropbox.com/s/abc/film.mp4?dl=0" })] }));
+    expect(insert).toHaveBeenCalledWith(expect.objectContaining({ couple_name: "Karo + Amir", slug: "karo-amir", active: false, has_photos: true, dropbox_path: "/2026/Karo_Amir", films: [expect.objectContaining({ kind: "film", title: "Our story in 30 minutes", label: "Dokumentarversion", url: "https://www.dropbox.com/s/abc/film.mp4?dl=0" })] }));
   });
   it("creates a film-only gallery when photos are switched off", async () => {
     const onCreated = vi.fn();

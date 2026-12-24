@@ -24,6 +24,8 @@ describe("film types", () => {
 
   it("recognises presets and treats anything else as a custom type", () => {
     expect(filmTypeChoice({ kind: "film", label: "Dokumentarversion" })).toBe("documentary");
+    expect(filmTypeChoice({ kind: "reel", label: "Highlight-Reel" })).toBe("highlight-reel");
+    expect(filmTypeChoice({ kind: "film", label: "Highlight-Clip" })).toBe("highlight-clip");
     expect(filmTypeChoice({ kind: "film", label: "Foto-Slideshow" })).toBe("slideshow");
     expect(filmTypeChoice({ kind: "reel", label: "Drohnenflug" })).toBe("custom");
   });
@@ -34,6 +36,8 @@ describe("film types", () => {
     expect(filmTypeLabel({ kind: "highlight", label: "Highlightfilm" }, en)).toBe("Highlight film");
     expect(filmTypeLabel({ kind: "film", label: "Foto-Slideshow" }, en)).toBe("Photo slideshow");
     expect(filmTypeLabel({ kind: "film", label: "8mm-Film" }, en)).toBe("8mm film");
+    expect(filmTypeLabel({ kind: "reel", label: "Highlight-Reel" }, en)).toBe("Highlight reel");
+    expect(filmTypeLabel({ kind: "film", label: "Highlight-Clip" }, en)).toBe("Highlight clip");
     expect(filmTypeLabel({ kind: "reel", label: "Reel" }, en)).toBe("Reel");
     expect(filmTypeLabel({ kind: "film", label: "Drohnenflug" }, en)).toBe("Drohnenflug");
   });

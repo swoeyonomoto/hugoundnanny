@@ -190,7 +190,7 @@ export default function GalleryAdmin() {
           <div className="ga-photo-title"><h2>Filme</h2><Button size="sm" variant="outline" onClick={() => updateGallery("films", [...parseFilms(gallery.films), { id: `f${Date.now()}`, kind: "highlight", label: "Highlightfilm", title: "", url: "" }])}>+ Film</Button></div>
           <div className="ga-product-list">{parseFilms(gallery.films).map((film, index) => { const set = (patch: Partial<Film>) => updateGallery("films", parseFilms(gallery.films).map((f, i) => i === index ? { ...f, ...patch } : f)); return <article key={film.id}><div className="ga-product-fields">
             <FilmTypeField value={film} onChange={set} />
-            <label>Titel<input value={film.title} onChange={(e) => set({ title: e.target.value })} /></label>
+            <label>Eigene Überschrift<input placeholder="z. B. Eure Geschichte in 30 Minuten" value={film.title} onChange={(e) => set({ title: e.target.value })} /></label>
             <label className="ga-wide">Dropbox-Dateilink oder Wistia-Link / ID<input value={film.url} placeholder="https://www.dropbox.com/scl/fi/…/film.mp4?…" onChange={(e) => set({ url: e.target.value })} /></label>
           </div><div className="ga-product-actions"><span /><Button size="sm" variant="outline" onClick={() => updateGallery("films", parseFilms(gallery.films).filter((_, i) => i !== index))}>Entfernen</Button></div></article>; })}</div>
            {parseFilms(gallery.films).length > 0 && <FilmExtrasEditor extras={parseFilmExtras(gallery.films)} onChange={(extras) => setGalleries((items) => items.map((item) => item.id === gallery.id ? { ...item, films: withFilmExtras(item.films, extras) } : item))} />}

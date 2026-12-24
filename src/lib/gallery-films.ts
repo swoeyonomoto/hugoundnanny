@@ -4,6 +4,8 @@ export type FilmType = { kind: FilmKind; label?: string };
 // `kind` is the player layout; `label` is the film type shown to the couple.
 export const FILM_TYPE_PRESETS: { id: string; option: string; label: string; en: string; kind: FilmKind }[] = [
   { id: "highlight", option: "Highlightfilm", label: "Highlightfilm", en: "Highlight film", kind: "highlight" },
+  { id: "highlight-reel", option: "Highlight-Reel (hochkant)", label: "Highlight-Reel", en: "Highlight reel", kind: "reel" },
+  { id: "highlight-clip", option: "Highlight-Clip (quer)", label: "Highlight-Clip", en: "Highlight clip", kind: "film" },
   { id: "documentary", option: "Dokumentarversion", label: "Dokumentarversion", en: "Documentary edit", kind: "film" },
   { id: "reel", option: "Reel (hochkant)", label: "Reel", en: "Reel", kind: "reel" },
   { id: "slideshow", option: "Foto-Slideshow", label: "Foto-Slideshow", en: "Photo slideshow", kind: "film" },

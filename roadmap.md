@@ -72,3 +72,7 @@
 - [x] Simplify gallery switching and separate editing sections for mobile and desktop.
 - [x] Make existing photo visibility controls prominent without changing public gallery behaviour.
 - [x] Run tests and verify the workspace with isolated gallery records; 121 tests pass, desktop/375px switching, retained edits, photo toggle save and new film-only form checked. Live authenticated saves remain unverified (external Supabase session unavailable).
+
+## Gallery film presentation
+- [x] Add highlight reel/clip choices and clear individual film headlines in existing film settings and creation.
+- [x] Verify mixed film presentation in DE/EN and admin controls on desktop and phone with isolated sample galleries; 122 tests pass. Live authenticated saving and video playback remain unverified. Not published.
