@@ -1,6 +1,6 @@
 import JSZip from "jszip";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Check, ChevronLeft, ChevronRight, Download, Heart, Menu, Minus, Plus, ShoppingBag, X } from "lucide-react";
 import { LanguageProvider, useLang } from "@/contexts/LanguageContext";
 import LightboxImage from "@/components/gallery/LightboxImage";
@@ -14,6 +14,10 @@ import FilmExtras from "@/components/gallery/FilmExtras";
 import { galleryPreview, parseFilmExtras, FilmExtra } from "@/lib/gallery-extras";
 import { balanceColumns, readyPrefix, sortByName } from "@/lib/gallery-media";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import GalleryTeaser from "@/components/gallery/GalleryTeaser";
+import { initialGalleryMode, parseGalleryPresentation } from "@/lib/gallery-presentation";
+import { dropboxFrameUrl } from "@/lib/gallery-media";
+import { filmPosterUrl } from "@/lib/gallery-posters";
 import dibondImage from "@/assets/gallery-dibond.jpg";
 import printsImage from "@/assets/gallery-prints.jpg";
 import printPackImage from "@/assets/gallery-print-pack.jpg";
@@ -72,7 +76,8 @@ async function download(e: Entry) {
 
 const GalleryContent = () => {
   const { t, setLang } = useLang();
-  const { slug = "" } = useParams();
+  const { slug = "", section } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [gallery, setGallery] = useState(GALLERIES[slug]);
   const g = gallery;
   const [configChecked, setConfigChecked] = useState(false);
@@ -103,7 +108,11 @@ const GalleryContent = () => {
   const [filmExtras, setFilmExtras] = useState<FilmExtra[]>([]);
   const [filmImages, setFilmImages] = useState<string[]>([]);
   const [hasPhotos, setHasPhotos] = useState(true);
-  const [mode, setMode] = useState<"photos" | "film">("photos");
+  const [presentation, setPresentation] = useState(() => parseGalleryPresentation([]));
+  const mode = initialGalleryMode(searchParams.get("view") === "film" ? "video" : searchParams.get("view") ?? section, presentation.first, hasPhotos, films.length > 0);
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const teaserFilm = films.find((film) => film.id === presentation.filmId);
+  const teaserSrc = teaserFilm ? dropboxFrameUrl(teaserFilm.url) : null;
 
   useEffect(() => {
     supabase.from("gallery_configs").select("*").eq("slug", slug).eq("active", true).maybeSingle().then(async ({ data }) => {
@@ -115,17 +124,17 @@ const GalleryContent = () => {
       setGallery({ path: d.dropbox_path, couple: d.couple_name, date: d.wedding_date, location: d.location, cover: d.cover_path, highlights: d.highlight_paths, labelDe: d.story_label_de, labelEn: d.story_label_en, headingDe: d.story_heading_de, headingEn: d.story_heading_en });
       const f = parseFilms(d.films);
       setFilms(f);
+      setPresentation(parseGalleryPresentation(d.films));
       setFilmExtras(parseFilmExtras(d.films));
       setFilmImages(d.film_image_paths ?? []);
       const photosOn = d.has_photos !== false;
       setHasPhotos(photosOn);
-      if (!photosOn && f.length) setMode("film");
     });
   }, [slug]);
 
   const hasFilm = films.length > 0;
   const both = hasFilm && hasPhotos;
-  const goMode = (m: "photos" | "film") => { setMode(m); window.setTimeout(() => document.querySelector("#gal-main")?.scrollIntoView({ behavior: "smooth" }), 50); };
+  const goMode = (m: "photos" | "film") => { setSearchParams((previous) => { const next = new URLSearchParams(previous); next.set("view", m); return next; }, { replace: true }); window.setTimeout(() => document.querySelector("#gal-main")?.scrollIntoView({ behavior: "smooth" }), 50); };
 
   useEffect(() => {
     supabase.from("gallery_products").select("slug, title, description_de, description_en, image_url, sizes, coming_soon").order("sort_index").then(({ data }) => {
@@ -379,6 +388,8 @@ const GalleryContent = () => {
       </div>
     );
 
+  const headerPhoto = hero?.path || g.cover || filmImages[0];
+  const headerPoster = headerPhoto ? img(headerPhoto, "w2048h1536") : filmPosterUrl(teaserFilm?.poster) ?? undefined;
   return (
     <div className="gallery-page">
       <SEO title={`${g.couple} · Hugo + Nanny`} description={t("Private Galerie", "Private gallery")} path={`/gallery/${slug}`} />
@@ -401,7 +412,9 @@ const GalleryContent = () => {
       </nav>
 
       <section id="gal-hero" className="gal-hero">
-        <div className="gal-hero-media-wrap"><div ref={heroMediaRef} className="gal-hero-media">{(hero?.path || g.cover || filmImages[0]) && <img src={img(hero?.path || g.cover || filmImages[0], "w2048h1536")} alt={g.couple} width={2048} height={1536} fetchPriority="high" />}</div></div>
+        <div className="gal-hero-media-wrap"><div ref={heroMediaRef} className="gal-hero-media">{headerPoster && <img src={headerPoster} alt={g.couple} width={2048} height={1536} {...{ fetchpriority: "high" }} />}
+          {mode === "film" && presentation.teaser && teaserSrc && !reducedMotion && <GalleryTeaser key={`${teaserSrc}:${presentation.start}:${presentation.end}`} src={teaserSrc} poster={filmPosterUrl(teaserFilm?.poster) ?? ((hero?.path || g.cover || filmImages[0]) ? img(hero?.path || g.cover || filmImages[0], "w1024h768") : undefined)} start={presentation.start} end={presentation.end} t={t} />}
+        </div></div>
         <div ref={heroCopyRef} className="gal-hero-inner">
           <img className="gal-hero-logo" src="/photos/logo-left.png" alt="Hugo + Nanny" width="1200" height="348" />
           <h1>{g.couple}</h1>

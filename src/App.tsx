@@ -43,6 +43,7 @@ const App = () => {
           <Route path="/view/:slug" element={<ViewPresentation />} />
           <Route path="/asia" element={<Asia />} />
           <Route path="/gallery/:slug" element={<Gallery />} />
+          <Route path="/gallery/:slug/:section" element={<Gallery />} />
           <Route path="/gallery-admin" element={<GalleryAdmin />} />
           <Route path="/admin" element={<GalleryAdmin />} />
           <Route path="/film-guide" element={<FilmGuide />} />

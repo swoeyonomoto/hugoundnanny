@@ -11,7 +11,8 @@ import NewGalleryForm from "@/components/gallery/NewGalleryForm";
 import FilmExtrasEditor from "@/components/gallery/FilmExtrasEditor";
 import { parseFilmExtras, withFilmExtras } from "@/lib/gallery-extras";
 import { filmTypeLabel } from "@/lib/gallery-films";
-import { validGalleryFilm, validGalleryFolder } from "@/lib/gallery-media";
+import { dropboxVideoUrl, validGalleryFilm, validGalleryFolder } from "@/lib/gallery-media";
+import { GalleryPresentation, gallerySectionUrl, parseGalleryPresentation, withGalleryPresentation } from "@/lib/gallery-presentation";
 import { GalleryLanguage, loadGalleryLanguages, saveGalleryLanguage } from "@/lib/gallery-settings";
 
 type Entry = { tag: string; name: string; path: string };
@@ -111,7 +112,7 @@ export default function GalleryWorkspace({ onMessage }: { onMessage: (message: s
 
   const update = (field: keyof GalleryConfig, value: string | boolean | string[] | Film[] | null) => {
     if (!gallery) return;
-    setGalleries((items) => items.map((item) => item.id === gallery.id ? { ...item, [field]: field === "films" ? withFilmExtras(value, parseFilmExtras(item.films)) : value } : item));
+    setGalleries((items) => items.map((item) => item.id === gallery.id ? { ...item, [field]: field === "films" ? withGalleryPresentation(withFilmExtras(value, parseFilmExtras(item.films)), parseGalleryPresentation(item.films)) : value } : item));
   };
 
   const open = (id: string) => { setActiveId(id); setCreating(false); setSwitching(false); setQuery(""); onMessage(""); window.scrollTo({ top: 0 }); };
@@ -133,12 +134,18 @@ export default function GalleryWorkspace({ onMessage }: { onMessage: (message: s
       if (!(error instanceof Error && error.name === "AbortError")) onMessage("Teilen nicht verfügbar. Bitte den Link kopieren.");
     }
   };
+  const copySectionLink = async (item: GalleryConfig, section: "video" | "photos") => {
+    try { await navigator.clipboard.writeText(gallerySectionUrl(item.slug, section)); onMessage(section === "video" ? "Film-zuerst-Link kopiert." : "Fotos-zuerst-Link kopiert."); }
+    catch { onMessage("Link konnte nicht kopiert werden."); }
+  };
   const view = (item: GalleryConfig) => window.open(`/gallery/${encodeURIComponent(item.slug)}`, "_blank", "noopener,noreferrer");
 
   const save = async () => {
     if (!gallery || saving) return;
     if (gallery.has_photos !== false && !validGalleryFolder(gallery.dropbox_path)) return onMessage("Bitte einen Dropbox-Ordnerpfad eingeben, z. B. /2026/Karo_Amir.");
     if (parseFilms(gallery.films).some((film) => !validGalleryFilm(film.url))) return onMessage("Bitte gültige Dropbox-Dateilinks oder Wistia-Links für die Filme eingeben.");
+    const header = parseGalleryPresentation(gallery.films);
+    if (header.teaser && !parseFilms(gallery.films).some((film) => film.id === header.filmId && dropboxVideoUrl(film.url))) return onMessage("Bitte einen Dropbox-Film für den Teaser auswählen oder den Teaser ausschalten.");
     setSaving(true);
     const { id, ...changes } = gallery;
     const { error } = await supabase.from("gallery_configs").update(changes as never).eq("id", id);
@@ -159,6 +166,12 @@ export default function GalleryWorkspace({ onMessage }: { onMessage: (message: s
 
   const filtered = useMemo(() => galleries.filter((item) => matches(item, query)), [galleries, query]);
   const films = gallery ? parseFilms(gallery.films) : [];
+  const presentation = parseGalleryPresentation(gallery?.films);
+  const teaserFilms = films.filter((film) => dropboxVideoUrl(film.url));
+  const setPresentation = (patch: Partial<GalleryPresentation>) => {
+    if (!gallery) return;
+    setGalleries((items) => items.map((item) => item.id === gallery.id ? { ...item, films: withGalleryPresentation(item.films, parseGalleryPresentation([{ gallery_presentation: { ...parseGalleryPresentation(item.films), ...patch } }])) } : item));
+  };
   const setFilms = (next: Film[]) => update("films", next);
   const filmImages = gallery?.film_image_paths ?? [];
 
@@ -210,6 +223,8 @@ export default function GalleryWorkspace({ onMessage }: { onMessage: (message: s
             <DropdownMenuLabel>Teilen</DropdownMenuLabel>
             <DropdownMenuItem onSelect={() => { void copyLink(item); }}><Copy size={16} />WhatsApp-Link kopieren</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => { void copyLink(item, true); }}><Copy size={16} />Direkten Link kopieren</DropdownMenuItem>
+            {count > 0 && <DropdownMenuItem onSelect={() => { void copySectionLink(item, "video"); }}><FilmIcon size={16} />Film zuerst – Link kopieren</DropdownMenuItem>}
+            {item.has_photos !== false && <DropdownMenuItem onSelect={() => { void copySectionLink(item, "photos"); }}><Images size={16} />Fotos zuerst – Link kopieren</DropdownMenuItem>}
             {typeof navigator.share === "function" && <DropdownMenuItem onSelect={() => { void shareGallery(item); }}><Share2 size={16} />Über andere App teilen</DropdownMenuItem>}
           </DropdownMenuContent>
         </DropdownMenu>
@@ -261,6 +276,11 @@ export default function GalleryWorkspace({ onMessage }: { onMessage: (message: s
         <Toggle label="Fotos in der Galerie anzeigen" hint="Ausgeschaltet zeigt die Galerie nur Filme. Eure Fotos bleiben erhalten." checked={gallery.has_photos !== false} onChange={(value) => update("has_photos", value)} />
       </div>
       <div className="ga-block">
+        <h2>Start der Galerie</h2>
+        <label>Zuerst anzeigen<select value={presentation.first} onChange={(e) => setPresentation({ first: e.target.value as GalleryPresentation["first"] })}><option value="photos">Fotos zuerst</option><option value="film">Film zuerst</option></select></label>
+        <p className="ga-editor-hint">Links mit /video oder /photos öffnen direkt die gewünschte Ansicht. Die andere Ansicht bleibt verfügbar.</p>
+      </div>
+      <div className="ga-block">
         <h2>Paar & Hochzeit</h2>
         <div className="ga-form-grid">
           <label>Name<input value={gallery.couple_name} onChange={(e) => update("couple_name", e.target.value)} /></label>
@@ -300,6 +320,17 @@ export default function GalleryWorkspace({ onMessage }: { onMessage: (message: s
     </div>
 
     <div hidden={section !== "films"} className="ga-editor-panel">
+      <div className="ga-block">
+        <h2>Filmvorschau im Header</h2>
+        <Toggle label="Stummen Teaser aktivieren" hint="Ein kurzer Ausschnitt läuft oben automatisch, sobald die Filmansicht geöffnet wird." checked={presentation.teaser} onChange={(teaser) => setPresentation({ teaser, filmId: presentation.filmId || teaserFilms[0]?.id || "" })} />
+        <p className="ga-editor-hint">Für Dropbox-Filme. Wistia-Filme behalten ihre normalen Vorschaubilder. Bei reduzierter Bewegung oder blockierter Wiedergabe bleibt das Foto sichtbar.</p>
+        {presentation.teaser && <div className="ga-form-grid">
+          <label className="ga-wide">Film für den Teaser<select value={presentation.filmId} onChange={(e) => setPresentation({ filmId: e.target.value })}><option value="">Film auswählen</option>{teaserFilms.map((film) => <option key={film.id} value={film.id}>{film.title || "Ohne Überschrift"}</option>)}</select></label>
+          <label>Start (Sekunden)<input type="number" min="0" max="86400" step="0.5" value={presentation.start} onChange={(e) => setPresentation({ start: Number(e.target.value) })} /></label>
+          <label>Ende (Sekunden)<input type="number" min={presentation.start + .5} max={presentation.start + 60} step="0.5" value={presentation.end} onChange={(e) => setPresentation({ end: Number(e.target.value) })} /></label>
+          <p className="ga-editor-hint ga-wide">Der Ausschnitt wiederholt sich ohne Ton (max. 60 Sekunden). Den ganzen Film startet das Paar weiterhin selbst.</p>
+        </div>}
+      </div>
       {!films.length && <p className="ga-empty">Noch kein Film in dieser Galerie.</p>}
       {films.map((film, index) => { const set = (patch: Partial<Film>) => setFilms(films.map((item, i) => i === index ? { ...item, ...patch } : item)); const move = (to: number) => { const next = [...films]; next.splice(to, 0, next.splice(index, 1)[0]); setFilms(next); }; return <article key={film.id} className="ga-block ga-film">
         <header><div><small>{filmTypeLabel(film, (de) => de) || "Film"}</small><h2>{film.title || "Ohne Überschrift"}</h2></div><div>
@@ -325,8 +356,11 @@ export default function GalleryWorkspace({ onMessage }: { onMessage: (message: s
         <div className="ga-form-grid">
           <label className="ga-wide">Link zum Teilen (mit Vorschau)<input readOnly value={`https://gallery.hugo-nanny.de/${gallery.slug}`} /></label>
           <label className="ga-wide">Direkter Link<input aria-label="Gallery share link" readOnly value={`https://hugo-nanny.de/gallery/${encodeURIComponent(gallery.slug)}`} /></label>
+          {films.length > 0 && <label className="ga-wide">Film zuerst<input readOnly value={gallerySectionUrl(gallery.slug, "video")} /></label>}
+          {gallery.has_photos !== false && <label className="ga-wide">Fotos zuerst<input readOnly value={gallerySectionUrl(gallery.slug, "photos")} /></label>}
         </div>
         <div className="ga-share"><Button variant="outline" onClick={() => copyLink(gallery)}><Copy size={16} />WhatsApp-Link kopieren</Button><Button variant="ghost" onClick={() => view(gallery)}><ExternalLink size={16} />Galerie öffnen</Button></div>
+        <div className="ga-share">{films.length > 0 && <Button variant="outline" onClick={() => copySectionLink(gallery, "video")}><FilmIcon size={16} />Film-zuerst-Link kopieren</Button>}{gallery.has_photos !== false && <Button variant="outline" onClick={() => copySectionLink(gallery, "photos")}><Images size={16} />Fotos-zuerst-Link kopieren</Button>}</div>
         {!gallery.cover_path && <p className="text-xs text-muted-foreground">Kein Headerfoto gewählt – die Link-Vorschau nutzt dann das erste Bild der Galerie.</p>}
       </div>
     </div>

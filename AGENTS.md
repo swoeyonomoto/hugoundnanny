@@ -30,3 +30,4 @@
 - Vary section compositions on the About page under `.about-page.hn-bold` (split, right-pushed headline, quote-led, sand band, pinned side headline) rather than repeating one headline pattern; the shared `.hn-bold` layer only supplies type and colour.
 - Keep per-gallery settings such as language in the site-owned `hn_gallery_settings` table read through `src/lib/gallery-settings.ts`, falling back to English; the shared database's existing tables must stay unaltered.
 - Keep gallery administration in `GalleryWorkspace` (library, switcher, editor) separate from the admin shell, and store film preview images as a `poster` value inside the existing films JSON with uploads in the existing storage bucket; the shared database must not need schema changes.
+- Keep teaser and section-priority metadata in films JSON via gallery-presentation, preserving extras on edits; this avoids shared-schema changes.
