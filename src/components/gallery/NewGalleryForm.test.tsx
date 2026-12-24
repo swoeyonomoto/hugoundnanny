@@ -22,4 +22,16 @@ describe("new client gallery", () => {
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith("created-gallery"));
     expect(insert).toHaveBeenCalledWith(expect.objectContaining({ couple_name: "Karo + Amir", slug: "karo-amir", active: false, has_photos: true, dropbox_path: "/2026/Karo_Amir", films: [expect.objectContaining({ kind: "highlight", url: "https://www.dropbox.com/s/abc/film.mp4?dl=0" })] }));
   });
+  it("creates a film-only gallery when photos are switched off", async () => {
+    const onCreated = vi.fn();
+    render(<NewGalleryForm onCreated={onCreated} onCancel={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText("Namen"), { target: { value: "Nina + Dustin" } });
+    fireEvent.click(screen.getByLabelText("Foto-Galerie anzeigen"));
+    expect(screen.queryByLabelText("Dropbox-Ordner für Fotos")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Dropbox-Dateilink oder Wistia-Link für den Film"), { target: { value: "https://www.dropbox.com/s/abc/film.mp4?dl=0" } });
+    fireEvent.click(screen.getByRole("button", { name: "Galerie als Entwurf erstellen" }));
+    await waitFor(() => expect(onCreated).toHaveBeenCalledWith("created-gallery"));
+    expect(insert).toHaveBeenCalledWith(expect.objectContaining({ has_photos: false, dropbox_path: "", films: [expect.objectContaining({ kind: "highlight" })] }));
+  });
+
 });

@@ -67,3 +67,8 @@
 - [x] /admin als zentrale Übersicht: Film Guide, Galerie, Decks-Admin und Planner-Admin (externe Projekte, eigene Backends) verlinken.
 - [x] Film Guide: Fortschritt des Test-Couples (Sheetal + Amal, 4/11) zurückgesetzt.
 - [x] Film Guide: Admin legt pro Couple fest, ob EUR oder HKD zuerst angezeigt wird (78 Tests, Build OK).
+
+## Gallery admin cleanup
+- [x] Simplify gallery switching and separate editing sections for mobile and desktop.
+- [x] Make existing photo visibility controls prominent without changing public gallery behaviour.
+- [x] Run tests and verify the workspace with isolated gallery records; 121 tests pass, desktop/375px switching, retained edits, photo toggle save and new film-only form checked. Live authenticated saves remain unverified (external Supabase session unavailable).

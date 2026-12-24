@@ -46,7 +46,7 @@ export default function NewGalleryForm({ onCreated, onCancel }: Props) {
     } finally { setSaving(false); }
   };
 
-  return <section className="ga-section">
+  return <section className="ga-section ga-gallery-editor">
     <div className="ga-section-head"><h1>Neue Galerie</h1><Button variant="ghost" size="icon" title="Abbrechen" onClick={onCancel}><X /></Button></div>
     <form className="ga-form-grid" onSubmit={create}>
       <label>Namen<input required value={names} placeholder="Karo + Amir" onChange={(e) => { setNames(e.target.value); if (!slug || slug === gallerySlug(names)) setSlug(gallerySlug(e.target.value)); }} /></label>
@@ -54,7 +54,7 @@ export default function NewGalleryForm({ onCreated, onCancel }: Props) {
       <label>Datum<input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
       <label>Ort<input value={location} onChange={(e) => setLocation(e.target.value)} /></label>
       <label>Sprache der Galerie<select value={language} onChange={(e) => setLanguage(e.target.value as GalleryLanguage)}><option value="de">Deutsch</option><option value="en">English</option></select></label>
-      <label className="ga-check-label ga-wide"><input type="checkbox" checked={hasPhotos} onChange={(e) => setHasPhotos(e.target.checked)} /> Foto-Galerie anzeigen</label>
+      <div className="ga-photo-visibility ga-wide"><label className="ga-check-label"><input type="checkbox" checked={hasPhotos} onChange={(e) => setHasPhotos(e.target.checked)} /> Foto-Galerie anzeigen</label><p>Ausgeschaltet: Diese Galerie zeigt nur Filme.</p></div>
       {hasPhotos && <label className="ga-wide">Dropbox-Ordner für Fotos<input required value={folder} placeholder="/2026/Karo_Amir" onChange={(e) => setFolder(e.target.value)} /></label>}
       <label className="ga-wide">Dropbox-Dateilink oder Wistia-Link für den Film<input type="text" value={video} placeholder="https://www.dropbox.com/scl/fi/…/film.mp4?…" onChange={(e) => setVideo(e.target.value)} /></label>
       {video.trim() && <FilmTypeField value={filmType} onChange={setFilmType} />}
