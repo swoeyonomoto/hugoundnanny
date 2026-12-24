@@ -32,5 +32,21 @@ describe("gallery film headlines", () => {
     expect(container.querySelector("video")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "A - play" }));
     expect(container.querySelectorAll("video")).toHaveLength(1);
+    expect(container.querySelector("video")).toHaveAttribute("poster", "https://example.test/own.jpg");
+  });
+
+  it("uses the gallery photo behind the play button for Wistia too and removes it on play", () => {
+    const { container } = render(<FilmView films={[films[0]]} images={[]} fallbackPoster="https://example.test/cover.jpg" t={(de) => de} />);
+    expect(container.querySelector(".gf-poster img")).toHaveAttribute("src", "https://example.test/cover.jpg");
+    expect(container.querySelector("iframe")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "The best of us - abspielen" }));
+    expect(container.querySelector(".gf-poster")).toBeNull();
+    expect(container.querySelector("iframe")).toHaveAttribute("src", expect.stringContaining("autoPlay=true"));
+  });
+
+  it("uses photos only as thumbnails, not as decorative images between films", () => {
+    const { container } = render(<FilmView films={[films[0]]} images={["https://example.test/photo.jpg"]} t={(_, en) => en} />);
+    expect(container.querySelector(".gf-poster img")).toHaveAttribute("src", "https://example.test/photo.jpg");
+    expect(container.querySelector(".gf-still")).toBeNull();
   });
 });
