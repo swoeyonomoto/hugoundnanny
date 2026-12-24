@@ -910,6 +910,757 @@ export type Database = {
         }
         Relationships: []
       }
+      planner_blocks: {
+        Row: {
+          couple_id: string
+          created_at: string
+          id: string
+          is_system: boolean
+          key: string
+          kind: string
+          label: string
+          label_en: string | null
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          couple_id: string
+          created_at?: string
+          id?: string
+          is_system?: boolean
+          key: string
+          kind?: string
+          label: string
+          label_en?: string | null
+          sort_order?: number
+        }
+        Update: {
+          couple_id?: string
+          created_at?: string
+          id?: string
+          is_system?: boolean
+          key?: string
+          kind?: string
+          label?: string
+          label_en?: string | null
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      planner_couples: {
+        Row: {
+          couple_token: string
+          created_at: string
+          deck_url: string | null
+          id: string
+          is_finished: boolean
+          names: string
+          names_en: string | null
+          package: string | null
+          photo_url: string | null
+          updated_at: string
+          vendor_token: string
+          venue: string | null
+          venue_en: string | null
+          wedding_date: string | null
+          welcome_date: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          couple_token?: string
+          created_at?: string
+          deck_url?: string | null
+          id?: string
+          is_finished?: boolean
+          names: string
+          names_en?: string | null
+          package?: string | null
+          photo_url?: string | null
+          updated_at?: string
+          vendor_token?: string
+          venue?: string | null
+          venue_en?: string | null
+          wedding_date?: string | null
+          welcome_date?: string | null
+        }
+        Update: {
+          couple_token?: string
+          created_at?: string
+          deck_url?: string | null
+          id?: string
+          is_finished?: boolean
+          names?: string
+          names_en?: string | null
+          package?: string | null
+          photo_url?: string | null
+          updated_at?: string
+          vendor_token?: string
+          venue?: string | null
+          venue_en?: string | null
+          wedding_date?: string | null
+          welcome_date?: string | null
+        }
+        Relationships: []
+      }
+      planner_equipment_items: {
+        Row: {
+          badge_type: string
+          created_at: string
+          id: string
+          item_label: string
+          item_label_en: string | null
+          mode_scope: string
+          section_key: string
+          section_label: string
+          section_label_en: string | null
+          section_sort: number
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          badge_type?: string
+          created_at?: string
+          id?: string
+          item_label: string
+          item_label_en?: string | null
+          mode_scope?: string
+          section_key: string
+          section_label: string
+          section_label_en?: string | null
+          section_sort?: number
+          sort_order?: number
+        }
+        Update: {
+          badge_type?: string
+          created_at?: string
+          id?: string
+          item_label?: string
+          item_label_en?: string | null
+          mode_scope?: string
+          section_key?: string
+          section_label?: string
+          section_label_en?: string | null
+          section_sort?: number
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      planner_items: {
+        Row: {
+          block_id: string | null
+          content: string | null
+          content_en: string | null
+          couple_id: string
+          created_at: string
+          id: string
+          section: string | null
+          segment_id: string | null
+          sort_order: number
+          subtext: string | null
+          subtext_en: string | null
+          time_label: string | null
+          time_label_en: string | null
+          type: string
+          visibility: string
+        }
+        ComputedFields: never
+        Insert: {
+          block_id?: string | null
+          content?: string | null
+          content_en?: string | null
+          couple_id: string
+          created_at?: string
+          id?: string
+          section?: string | null
+          segment_id?: string | null
+          sort_order?: number
+          subtext?: string | null
+          subtext_en?: string | null
+          time_label?: string | null
+          time_label_en?: string | null
+          type: string
+          visibility?: string
+        }
+        Update: {
+          block_id?: string | null
+          content?: string | null
+          content_en?: string | null
+          couple_id?: string
+          created_at?: string
+          id?: string
+          section?: string | null
+          segment_id?: string | null
+          sort_order?: number
+          subtext?: string | null
+          subtext_en?: string | null
+          time_label?: string | null
+          time_label_en?: string | null
+          type?: string
+          visibility?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "planner_items_couple_id_fkey"
+            columns: ["couple_id"]
+            isOneToOne: false
+            referencedRelation: "planner_couples"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "planner_items_segment_id_fkey"
+            columns: ["segment_id"]
+            isOneToOne: false
+            referencedRelation: "planner_segments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      planner_photo_references: {
+        Row: {
+          caption: string | null
+          couple_id: string
+          created_at: string
+          file_name: string
+          file_path: string
+          id: string
+          media_type: string
+          segment_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          caption?: string | null
+          couple_id: string
+          created_at?: string
+          file_name: string
+          file_path: string
+          id?: string
+          media_type?: string
+          segment_id?: string | null
+        }
+        Update: {
+          caption?: string | null
+          couple_id?: string
+          created_at?: string
+          file_name?: string
+          file_path?: string
+          id?: string
+          media_type?: string
+          segment_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "planner_photo_references_couple_id_fkey"
+            columns: ["couple_id"]
+            isOneToOne: false
+            referencedRelation: "planner_couples"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "planner_photo_references_segment_id_fkey"
+            columns: ["segment_id"]
+            isOneToOne: false
+            referencedRelation: "planner_segments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      planner_playbook_items: {
+        Row: {
+          content: string
+          content_de: string | null
+          created_at: string
+          id: string
+          phase: string
+          priority: number
+          ref_film: string | null
+          section: string
+          sort_order: number
+          why: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          content?: string
+          content_de?: string | null
+          created_at?: string
+          id?: string
+          phase: string
+          priority?: number
+          ref_film?: string | null
+          section?: string
+          sort_order?: number
+          why?: string | null
+        }
+        Update: {
+          content?: string
+          content_de?: string | null
+          created_at?: string
+          id?: string
+          phase?: string
+          priority?: number
+          ref_film?: string | null
+          section?: string
+          sort_order?: number
+          why?: string | null
+        }
+        Relationships: []
+      }
+      planner_progress: {
+        Row: {
+          checked_at: string
+          checked_by: string
+          couple_id: string
+          id: string
+          item_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at?: string
+          checked_by: string
+          couple_id: string
+          id?: string
+          item_id: string
+        }
+        Update: {
+          checked_at?: string
+          checked_by?: string
+          couple_id?: string
+          id?: string
+          item_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "planner_progress_couple_id_fkey"
+            columns: ["couple_id"]
+            isOneToOne: false
+            referencedRelation: "planner_couples"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "planner_progress_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "planner_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      planner_prompts: {
+        Row: {
+          category: string
+          content: string
+          created_at: string
+          id: string
+          note: string | null
+          segment_id: string | null
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          content: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          segment_id?: string | null
+          sort_order?: number
+        }
+        Update: {
+          category?: string
+          content?: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          segment_id?: string | null
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "planner_prompts_segment_id_fkey"
+            columns: ["segment_id"]
+            isOneToOne: false
+            referencedRelation: "planner_segments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      planner_reference_likes: {
+        Row: {
+          created_at: string
+          id: string
+          reference_id: string
+          session_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          reference_id: string
+          session_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          reference_id?: string
+          session_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "planner_reference_likes_reference_id_fkey"
+            columns: ["reference_id"]
+            isOneToOne: false
+            referencedRelation: "planner_team_references"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "planner_reference_likes_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "planner_reference_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      planner_reference_sessions: {
+        Row: {
+          client_name: string
+          couple_id: string | null
+          created_at: string
+          id: string
+          notes: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_name: string
+          couple_id?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          updated_at?: string
+        }
+        Update: {
+          client_name?: string
+          couple_id?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "planner_reference_sessions_couple_id_fkey"
+            columns: ["couple_id"]
+            isOneToOne: false
+            referencedRelation: "planner_couples"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      planner_segments: {
+        Row: {
+          created_at: string
+          id: string
+          key: string
+          label_de: string
+          label_en: string
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          key: string
+          label_de: string
+          label_en: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          key?: string
+          label_de?: string
+          label_en?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      planner_shared_checklists: {
+        Row: {
+          mode: string
+          state: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          mode: string
+          state?: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          mode?: string
+          state?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      planner_story_answers: {
+        Row: {
+          answer: string | null
+          checked: boolean
+          couple_id: string
+          id: string
+          playbook_item_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          answer?: string | null
+          checked?: boolean
+          couple_id: string
+          id?: string
+          playbook_item_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          answer?: string | null
+          checked?: boolean
+          couple_id?: string
+          id?: string
+          playbook_item_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "planner_story_answers_couple_id_fkey"
+            columns: ["couple_id"]
+            isOneToOne: false
+            referencedRelation: "planner_couples"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "planner_story_answers_playbook_item_id_fkey"
+            columns: ["playbook_item_id"]
+            isOneToOne: false
+            referencedRelation: "planner_playbook_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      planner_story_title_lines: {
+        Row: {
+          couple_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          line: string
+          timecode: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          couple_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          line?: string
+          timecode?: string | null
+        }
+        Update: {
+          couple_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          line?: string
+          timecode?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "planner_story_title_lines_couple_id_fkey"
+            columns: ["couple_id"]
+            isOneToOne: false
+            referencedRelation: "planner_couples"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      planner_team_links: {
+        Row: {
+          couple_id: string
+          created_at: string
+          id: string
+          last_accessed_at: string | null
+          name: string | null
+          role: string | null
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          couple_id: string
+          created_at?: string
+          id?: string
+          last_accessed_at?: string | null
+          name?: string | null
+          role?: string | null
+          token?: string
+        }
+        Update: {
+          couple_id?: string
+          created_at?: string
+          id?: string
+          last_accessed_at?: string | null
+          name?: string | null
+          role?: string | null
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "planner_team_links_couple_id_fkey"
+            columns: ["couple_id"]
+            isOneToOne: false
+            referencedRelation: "planner_couples"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      planner_team_references: {
+        Row: {
+          category: string
+          created_at: string
+          file_name: string
+          file_path: string
+          id: string
+          media_type: string
+          segment_id: string | null
+          subcategory: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          created_at?: string
+          file_name: string
+          file_path: string
+          id?: string
+          media_type?: string
+          segment_id?: string | null
+          subcategory?: string | null
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          file_name?: string
+          file_path?: string
+          id?: string
+          media_type?: string
+          segment_id?: string | null
+          subcategory?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "planner_team_references_segment_id_fkey"
+            columns: ["segment_id"]
+            isOneToOne: false
+            referencedRelation: "planner_segments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      planner_vendor_assignments: {
+        Row: {
+          couple_id: string
+          created_at: string
+          id: string
+          notes: string | null
+          rate_amount: number | null
+          rate_type: string | null
+          units: number | null
+          vendor_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          couple_id: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          rate_amount?: number | null
+          rate_type?: string | null
+          units?: number | null
+          vendor_id: string
+        }
+        Update: {
+          couple_id?: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          rate_amount?: number | null
+          rate_type?: string | null
+          units?: number | null
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "planner_vendor_assignments_couple_id_fkey"
+            columns: ["couple_id"]
+            isOneToOne: false
+            referencedRelation: "planner_couples"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "planner_vendor_assignments_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "planner_vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      planner_vendors: {
+        Row: {
+          created_at: string
+          currency: string
+          daily_rate: number | null
+          email: string | null
+          fixed_rate: number | null
+          hourly_rate: number | null
+          hours_per_wedding: number | null
+          id: string
+          name: string
+          rate_type: string
+          role: string | null
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          currency?: string
+          daily_rate?: number | null
+          email?: string | null
+          fixed_rate?: number | null
+          hourly_rate?: number | null
+          hours_per_wedding?: number | null
+          id?: string
+          name: string
+          rate_type?: string
+          role?: string | null
+          token?: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          daily_rate?: number | null
+          email?: string | null
+          fixed_rate?: number | null
+          hourly_rate?: number | null
+          hours_per_wedding?: number | null
+          id?: string
+          name?: string
+          rate_type?: string
+          role?: string | null
+          token?: string
+        }
+        Relationships: []
+      }
       portfolio_shares: {
         Row: {
           artwork_ids: string[]
@@ -1435,6 +2186,10 @@ export type Database = {
       }
       ms_sync_pull: { Args: { p_key: string }; Returns: Json }
       ms_sync_push: { Args: { p_data: Json; p_key: string }; Returns: string }
+      planner_seed_interview_items: {
+        Args: { _couple_id: string }
+        Returns: undefined
+      }
       track_attention: {
         Args: {
           p_acquire?: boolean
