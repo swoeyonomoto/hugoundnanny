@@ -1,4 +1,5 @@
 import { getDropboxToken } from '../_shared/dropbox-token.ts'
+import { pickGalleryImage } from './pick-image.ts'
 
 // Serves a tiny HTML page for link previews (WhatsApp, iMessage, ...).
 // It carries the couple's names + header photo as og tags, then opens the
@@ -35,31 +36,23 @@ async function dbxJson(path: string, body: unknown): Promise<any> {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(body),
+    signal: AbortSignal.timeout(10000),
   })
   if (!res.ok) throw new Error(`Dropbox ${path} failed: ${res.status}`)
   return res.json()
 }
 
 async function pickImage(config: Record<string, unknown>): Promise<string | null> {
-  const isImage = (name: string) => /\.(jpe?g|png|webp)$/i.test(name)
-  const cover = typeof config.cover_path === 'string' ? config.cover_path : ''
-  const filmImages = Array.isArray(config.film_image_paths) ? (config.film_image_paths as unknown[]) : []
-  const candidates: string[] = []
-  if (cover && isImage(cover)) candidates.push(cover)
-  for (const item of filmImages) if (typeof item === 'string' && isImage(item)) candidates.push(item)
-  if (candidates.length) return mediaUrl(candidates[0])
-  // No image configured: take the first photo found in the gallery folder.
-  const folder = typeof config.dropbox_path === 'string' ? config.dropbox_path : ''
-  if (folder) {
-    try {
-      const data = await dbxJson('/files/list_folder', { path: folder, limit: 100 })
-      const first = (data?.entries ?? []).find((e: any) => e['.tag'] === 'file' && isImage(String(e.name)))
-      if (first) return mediaUrl(String(first.path_lower))
-    } catch {
-      // fall through to fallback image
-    }
-  }
-  return null
+  return pickGalleryImage(config, {
+    mediaUrl,
+    list: dbxJson,
+    available: async (url) => {
+      const response = await fetch(url, { signal: AbortSignal.timeout(10000) })
+      const ok = response.ok && Boolean(response.headers.get('content-type')?.startsWith('image/'))
+      await response.body?.cancel()
+      return ok
+    },
+  })
 }
 
 async function loadGallery(slug: string): Promise<Record<string, unknown> | null> {

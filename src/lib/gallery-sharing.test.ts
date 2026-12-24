@@ -18,6 +18,11 @@ describe("gallery title-image sharing", () => {
     expect(galleryTitlePhoto("", undefined, "/film.jpg")).toBe("/film.jpg");
     expect(galleryTitlePhoto(null)).toBeUndefined();
   });
+  it("refreshes automatic-photo sharing links when an uncovered gallery changes", () => {
+    const gallery = { slug: "couple", cover_path: null, dropbox_path: "/gallery", updated_at: "2026-12-24" };
+    expect(galleryShareUrl(gallery)).not.toBe(galleryShareUrl({ ...gallery, dropbox_path: "/gallery/photos" }));
+    expect(galleryShareUrl(gallery)).not.toBe(galleryShareUrl({ ...gallery, updated_at: "2026-12-25" }));
+  });
   it("rejects missing covers, error payloads and network failures before saving", async () => {
     const request = (response: Response) => (async () => response) as typeof fetch;
     expect(await galleryCoverAvailable("cover", request(new Response("image", { headers: { "content-type": "image/jpeg" } })))).toBe(true);
