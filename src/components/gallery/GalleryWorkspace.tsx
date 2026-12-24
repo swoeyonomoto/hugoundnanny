@@ -14,6 +14,7 @@ import { filmTypeLabel } from "@/lib/gallery-films";
 import { dropboxVideoUrl, validGalleryFilm, validGalleryFolder } from "@/lib/gallery-media";
 import { GalleryPresentation, gallerySectionUrl, parseGalleryPresentation, withGalleryPresentation } from "@/lib/gallery-presentation";
 import { GalleryLanguage, loadGalleryLanguages, saveGalleryLanguage } from "@/lib/gallery-settings";
+import { galleryCoverAvailable, galleryShareUrl } from "@/lib/gallery-sharing";
 
 type Entry = { tag: string; name: string; path: string };
 type GalleryConfig = {
@@ -118,15 +119,17 @@ export default function GalleryWorkspace({ onMessage }: { onMessage: (message: s
   const open = (id: string) => { setActiveId(id); setCreating(false); setSwitching(false); setQuery(""); onMessage(""); window.scrollTo({ top: 0 }); };
   const toLibrary = () => { setActiveId(""); setCreating(false); setSwitching(false); setQuery(""); };
 
-  const shareUrl = (item: GalleryConfig) => `https://gallery.hugo-nanny.de/${encodeURIComponent(item.slug)}`;
+  const shareUrl = galleryShareUrl;
   const directUrl = (item: GalleryConfig) => `https://hugo-nanny.de/gallery/${encodeURIComponent(item.slug)}`;
   const copyLink = async (item: GalleryConfig, direct = false) => {
+    if (isDirty(item)) return onMessage("Bitte zuerst speichern, damit der Link das gewählte Titelbild zeigt.");
     try {
       await navigator.clipboard.writeText(direct ? directUrl(item) : shareUrl(item));
       onMessage(direct ? "Direkter Galerie-Link kopiert." : "WhatsApp-Link kopiert – zeigt Namen, Datum und Headerfoto in der Vorschau.");
     } catch { onMessage("Link konnte nicht kopiert werden."); }
   };
   const shareGallery = async (item: GalleryConfig) => {
+    if (isDirty(item)) return onMessage("Bitte zuerst speichern, damit der Link das gewählte Titelbild zeigt.");
     if (!navigator.share) return copyLink(item);
     try {
       await navigator.share({ title: item.couple_name, url: shareUrl(item) });
@@ -147,6 +150,10 @@ export default function GalleryWorkspace({ onMessage }: { onMessage: (message: s
     const header = parseGalleryPresentation(gallery.films);
     if (header.teaser && !parseFilms(gallery.films).some((film) => film.id === header.filmId && dropboxVideoUrl(film.url))) return onMessage("Bitte einen Dropbox-Film für den Teaser auswählen oder den Teaser ausschalten.");
     setSaving(true);
+    if (gallery.cover_path && !await galleryCoverAvailable(`${FN}?mode=thumb&size=w640h480&path=${encodeURIComponent(gallery.cover_path)}`)) {
+      setSaving(false);
+      return onMessage("Das Titelbild ist nicht erreichbar. Bitte unter Fotos das gewünschte Bild erneut auswählen, damit die Galerie und Link-Vorschau es anzeigen können.");
+    }
     const { id, ...changes } = gallery;
     const { error } = await supabase.from("gallery_configs").update(changes as never).eq("id", id);
     if (error) { setSaving(false); return onMessage("Galerie konnte nicht gespeichert werden."); }
@@ -354,7 +361,7 @@ export default function GalleryWorkspace({ onMessage }: { onMessage: (message: s
         <h2>Galerie teilen</h2>
         {!gallery.active && <p className="ga-editor-hint">Die Galerie ist noch ein Entwurf. Unter Übersicht live schalten, bevor ihr den Link verschickt.</p>}
         <div className="ga-form-grid">
-          <label className="ga-wide">Link zum Teilen (mit Vorschau)<input readOnly value={`https://gallery.hugo-nanny.de/${gallery.slug}`} /></label>
+          <label className="ga-wide">Link zum Teilen (mit Vorschau)<input readOnly value={shareUrl(gallery)} /></label>
           <label className="ga-wide">Direkter Link<input aria-label="Gallery share link" readOnly value={`https://hugo-nanny.de/gallery/${encodeURIComponent(gallery.slug)}`} /></label>
           {films.length > 0 && <label className="ga-wide">Film zuerst<input readOnly value={gallerySectionUrl(gallery.slug, "video")} /></label>}
           {gallery.has_photos !== false && <label className="ga-wide">Fotos zuerst<input readOnly value={gallerySectionUrl(gallery.slug, "photos")} /></label>}

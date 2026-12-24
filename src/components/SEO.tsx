@@ -12,7 +12,7 @@ interface SEOProps {
 
 const SEO = ({ title, description, path, ogImage, jsonLd }: SEOProps) => {
   const url = `${SITE}${path}`;
-  const image = ogImage ? (ogImage.startsWith("http") ? ogImage : `${SITE}${ogImage}`) : undefined;
+  const image = ogImage ? (ogImage.startsWith("http") ? ogImage : `${SITE}${ogImage}`) : "https://booking.hugo-nanny.de/og-image.jpg";
   const blocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
   return (
     <Helmet>

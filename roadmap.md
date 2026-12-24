@@ -78,6 +78,7 @@
 - [x] Verify mixed film presentation in DE/EN and admin controls on desktop and phone with isolated sample galleries; 122 tests pass. Live authenticated saving and video playback remain unverified. Not published.
 
 ## Gallery CMS and film previews
+- [x] Repair Laurin + Meredith's moved cover; verify live WhatsApp images for all four active galleries. Fresh copied sharing URLs follow cover changes, unreachable covers cannot be saved, and public header/share metadata prioritize the chosen photo. Desktop/375px checks pass; 141 tests pass. Frontend changes need publishing; WhatsApp app caching itself unverified. Direct website/section links still need server-generated crawler metadata on the main host (not available here); use the dedicated WhatsApp sharing link for image previews.
 - [x] Add optional muted Dropbox header teaser with selectable film/start/end and saved first-section choice; pause/resume and motion/access fallbacks included.
 - [x] Add /video and /photos links to gallery sharing. Sample-media desktop/375px checks cover silent autoplay, segment looping, admin save payload, metadata preservation, link priority and reduced-motion fallback. Real authenticated saves and iPhone autoplay remain unverified; not published.
 - [x] Add overview card action menus for WhatsApp/direct link copying and supported device sharing. Checked all four sample galleries at desktop and 375px without opening editors; native sharing handoff stubbed, 129 tests pass. Not published.

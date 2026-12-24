@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest";
+import { galleryCoverAvailable, galleryShareUrl, galleryTitlePhoto } from "./gallery-sharing";
+
+describe("gallery title-image sharing", () => {
+  it("changes the WhatsApp URL when the selected title image changes", () => {
+    const original = { slug: "laurin-meredith", cover_path: "/2026/laurin_meredith/first.jpg" };
+    const changed = { ...original, cover_path: "/2026/laurin_meredith/fotodokumentation/selected.jpg" };
+    expect(galleryShareUrl(original)).toMatch(/^https:\/\/gallery\.hugo-nanny\.de\/laurin-meredith\?v=[a-z0-9]+$/);
+    expect(galleryShareUrl(changed)).not.toBe(galleryShareUrl(original));
+    expect(galleryShareUrl(changed)).toBe(galleryShareUrl({ ...changed }));
+  });
+  it("uses the chosen cover before loaded gallery photos or film thumbnails", () => {
+    expect(galleryTitlePhoto("/selected.jpg", "/first.jpg", "/film.jpg")).toBe("/selected.jpg");
+    expect(galleryTitlePhoto("/selected.jpg")).toBe("/selected.jpg");
+  });
+  it("only falls back to gallery or film photos when no title image is selected", () => {
+    expect(galleryTitlePhoto(null, "/first.jpg", "/film.jpg")).toBe("/first.jpg");
+    expect(galleryTitlePhoto("", undefined, "/film.jpg")).toBe("/film.jpg");
+    expect(galleryTitlePhoto(null)).toBeUndefined();
+  });
+  it("rejects missing covers, error payloads and network failures before saving", async () => {
+    const request = (response: Response) => (async () => response) as typeof fetch;
+    expect(await galleryCoverAvailable("cover", request(new Response("image", { headers: { "content-type": "image/jpeg" } })))).toBe(true);
+    expect(await galleryCoverAvailable("cover", request(new Response("missing", { status: 500 })))).toBe(false);
+    expect(await galleryCoverAvailable("cover", request(new Response("{}", { headers: { "content-type": "application/json" } })))).toBe(false);
+    expect(await galleryCoverAvailable("cover", (async () => { throw new Error("offline"); }) as typeof fetch)).toBe(false);
+  });
+});

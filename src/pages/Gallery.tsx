@@ -18,6 +18,7 @@ import GalleryTeaser from "@/components/gallery/GalleryTeaser";
 import { initialGalleryMode, parseGalleryPresentation } from "@/lib/gallery-presentation";
 import { dropboxFrameUrl } from "@/lib/gallery-media";
 import { filmPosterUrl } from "@/lib/gallery-posters";
+import { galleryTitlePhoto } from "@/lib/gallery-sharing";
 import dibondImage from "@/assets/gallery-dibond.jpg";
 import printsImage from "@/assets/gallery-prints.jpg";
 import printPackImage from "@/assets/gallery-print-pack.jpg";
@@ -388,11 +389,11 @@ const GalleryContent = () => {
       </div>
     );
 
-  const headerPhoto = hero?.path || g.cover || filmImages[0];
+  const headerPhoto = galleryTitlePhoto(g.cover, hero?.path, filmImages[0]);
   const headerPoster = headerPhoto ? img(headerPhoto, "w2048h1536") : filmPosterUrl(teaserFilm?.poster) ?? undefined;
   return (
     <div className="gallery-page">
-      <SEO title={`${g.couple} · Hugo + Nanny`} description={t("Private Galerie", "Private gallery")} path={`/gallery/${slug}`} />
+      <SEO title={`${g.couple} · Hugo + Nanny`} description={t("Private Galerie", "Private gallery")} path={`/gallery/${slug}`} ogImage={headerPoster} />
       <nav className="gal-nav" aria-label={t("Galerie-Navigation", "Gallery navigation")}>
         <a className="gal-brand" href="#gal-hero" aria-label="Hugo + Nanny"><img src="/photos/logo-left.png" alt="Hugo + Nanny" width="1200" height="348" /></a>
         <div className="gal-nav-links">
@@ -413,7 +414,7 @@ const GalleryContent = () => {
 
       <section id="gal-hero" className="gal-hero">
         <div className="gal-hero-media-wrap"><div ref={heroMediaRef} className="gal-hero-media">{headerPoster && <img src={headerPoster} alt={g.couple} width={2048} height={1536} {...{ fetchpriority: "high" }} />}
-          {mode === "film" && presentation.teaser && teaserSrc && !reducedMotion && <GalleryTeaser key={`${teaserSrc}:${presentation.start}:${presentation.end}`} src={teaserSrc} poster={filmPosterUrl(teaserFilm?.poster) ?? ((hero?.path || g.cover || filmImages[0]) ? img(hero?.path || g.cover || filmImages[0], "w1024h768") : undefined)} start={presentation.start} end={presentation.end} t={t} />}
+          {mode === "film" && presentation.teaser && teaserSrc && !reducedMotion && <GalleryTeaser key={`${teaserSrc}:${presentation.start}:${presentation.end}`} src={teaserSrc} poster={filmPosterUrl(teaserFilm?.poster) ?? (headerPhoto ? img(headerPhoto, "w1024h768") : undefined)} start={presentation.start} end={presentation.end} t={t} />}
         </div></div>
         <div ref={heroCopyRef} className="gal-hero-inner">
           <img className="gal-hero-logo" src="/photos/logo-left.png" alt="Hugo + Nanny" width="1200" height="348" />
@@ -426,7 +427,7 @@ const GalleryContent = () => {
         </div>
       </section>
 
-      {mode === "film" ? <main id="gal-main"><FilmView films={films} images={filmImages.map((p) => img(p, "w2048h1536"))} fallbackPoster={(hero?.path || g.cover || filmImages[0]) ? img(hero?.path || g.cover || filmImages[0], "w1024h768") : null} t={t} /></main> :
+      {mode === "film" ? <main id="gal-main"><FilmView films={films} images={filmImages.map((p) => img(p, "w2048h1536"))} fallbackPoster={headerPhoto ? img(headerPhoto, "w1024h768") : null} t={t} /></main> :
       <main id="gal-main" className="wrap gal-main">
         <RevealOnScroll className="gal-gallery-head">
            <p className="gal-label">{t(g.labelDe || "Eure Geschichte", g.labelEn || "Your story")}</p>
