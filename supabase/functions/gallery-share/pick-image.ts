@@ -12,9 +12,11 @@ const isImage = (path: string) => /\.(jpe?g|png|webp)$/i.test(path);
 export async function pickGalleryImage(config: GalleryConfig, deps: Dependencies): Promise<string | null> {
   const checked = new Set<string>();
   async function usable(path: unknown): Promise<string | null> {
-    if (typeof path !== 'string' || !path.startsWith('/') || !isImage(path) || checked.has(path)) return null;
-    checked.add(path);
-    const url = deps.mediaUrl(path);
+    const value = typeof path === 'string' ? path.trim() : '';
+    const remote = /^https:\/\//i.test(value);
+    if (!value || (!remote && !value.startsWith('/')) || !isImage(value.split('?')[0]) || checked.has(value)) return null;
+    checked.add(value);
+    const url = deps.mediaUrl(value);
     try { return await deps.available(url) ? url : null; } catch { return null; }
   }
   const cover = await usable(config.cover_path);
@@ -42,6 +44,12 @@ export async function pickGalleryImage(config: GalleryConfig, deps: Dependencies
   const filmImages = Array.isArray(config.film_image_paths) ? config.film_image_paths : [];
   for (const path of filmImages) {
     const image = await usable(path);
+    if (image) return image;
+  }
+  const films = Array.isArray(config.films) ? config.films : [];
+  for (const film of films) {
+    const poster = film && typeof film === 'object' && 'poster' in film ? film.poster : null;
+    const image = await usable(poster);
     if (image) return image;
   }
   return null;

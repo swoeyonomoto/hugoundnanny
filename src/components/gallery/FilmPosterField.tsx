@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Camera, ImageIcon, Trash2, Upload } from "lucide-react";
+import { Camera, Check, ImageIcon, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { dropboxFrameUrl } from "@/lib/gallery-media";
 import { galleryPreview } from "@/lib/gallery-extras";
@@ -9,9 +9,10 @@ import type { Film } from "./FilmView";
 type Props = {
   film: Film; galleryId: string; photos: { name: string; path: string }[];
   onChange: (poster: string | undefined) => void; onMessage: (message: string) => void;
+  onUseAsCover: (poster: string) => void; isCover: boolean;
 };
 
-export default function FilmPosterField({ film, galleryId, photos, onChange, onMessage }: Props) {
+export default function FilmPosterField({ film, galleryId, photos, onChange, onMessage, onUseAsCover, isCover }: Props) {
   const [mode, setMode] = useState<null | "frame" | "photos">(null);
   const [busy, setBusy] = useState(false);
   const [frameFailed, setFrameFailed] = useState(false);
@@ -53,6 +54,7 @@ export default function FilmPosterField({ film, galleryId, photos, onChange, onM
         {videoUrl && <Button type="button" size="sm" variant={mode === "frame" ? "secondary" : "outline"} onClick={() => { setFrameFailed(false); setMode(mode === "frame" ? null : "frame"); }}><Camera size={15} />Moment aus dem Film</Button>}
         {photos.length > 0 && <Button type="button" size="sm" variant={mode === "photos" ? "secondary" : "outline"} onClick={() => setMode(mode === "photos" ? null : "photos")}><ImageIcon size={15} />Aus den Fotos</Button>}
         <label className="ga-upload-button"><Upload size={15} />Bild hochladen<input type="file" accept="image/*" aria-label={`Vorschaubild hochladen${film.title ? ` für ${film.title}` : ""}`} disabled={busy} onChange={(e) => { const file = e.target.files?.[0]; if (file) useFile(file); e.target.value = ""; }} /></label>
+        {film.poster && <Button type="button" size="sm" variant={isCover ? "secondary" : "outline"} disabled={isCover} title="Dieses Bild oben in der Galerie und in der Link-Vorschau verwenden" onClick={() => { onUseAsCover(film.poster!); setMode(null); }}>{isCover ? <Check size={15} /> : <ImageIcon size={15} />}{isCover ? "Titel- & Vorschaubild aktiv" : "Als Titel- & Vorschaubild"}</Button>}
         {film.poster && <Button type="button" size="sm" variant="ghost" onClick={() => onChange(undefined)}><Trash2 size={15} />Entfernen</Button>}
       </div>
     </div>

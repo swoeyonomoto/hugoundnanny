@@ -3,7 +3,7 @@ import { pickGalleryImage } from '../../supabase/functions/gallery-share/pick-im
 
 const photo = (name: string, path = `/gallery/photos/${name}`) => ({ '.tag': 'file', name, path_lower: path });
 const dependencies = (entries = [photo('IMG_10.jpg'), photo('IMG_2.jpg')]) => ({
-  mediaUrl: (path: string) => `https://media.test/?path=${encodeURIComponent(path)}`,
+  mediaUrl: (path: string) => path.startsWith('https://') ? path : `https://media.test/?path=${encodeURIComponent(path)}`,
   available: vi.fn(async (_url: string) => true),
   list: vi.fn(async (_path: string, _body: unknown) => ({ entries, has_more: false, cursor: '' })),
 });
@@ -38,5 +38,16 @@ describe('gallery sharing image fallback', () => {
   it('returns no gallery image only when no usable photo exists', async () => {
     const deps = dependencies([]);
     expect(await pickGalleryImage({ dropbox_path: '/gallery', film_image_paths: ['/film.mp4'] }, deps)).toBeNull();
+  });
+  it('uses an uploaded film frame chosen as the gallery title image', async () => {
+    const deps = dependencies();
+    const cover = 'https://storage.test/gallery-posters/g1/f1-frame.jpg';
+    expect(await pickGalleryImage({ cover_path: cover, dropbox_path: '/gallery' }, deps)).toBe(cover);
+    expect(deps.list).not.toHaveBeenCalled();
+  });
+  it('uses a film thumbnail when a film-only gallery has no title image', async () => {
+    const deps = dependencies([]);
+    const poster = 'https://storage.test/gallery-posters/g1/f1-frame.jpg';
+    expect(await pickGalleryImage({ dropbox_path: '', films: [{ id: 'f1', poster }] }, deps)).toBe(poster);
   });
 });

@@ -78,6 +78,7 @@
 - [x] Verify mixed film presentation in DE/EN and admin controls on desktop and phone with isolated sample galleries; 122 tests pass. Live authenticated saving and video playback remain unverified. Not published.
 
 ## Gallery CMS and film previews
+- [x] Let a film frame become the gallery title and sharing image; uploaded covers work in admin cards, public headers and crawler previews, with film-thumbnail fallback for film-only galleries.
 - [ ] Allow gallery-admin uploads under hugoundnanny/gallery-posters using the same protected admin role as gallery edits. Live iPhone logs confirm RLS denial; migration rejected by tool approval preference, so permission repair awaits allowed migrations. No gallery auto-published.
 - [x] Verify draft-share guards and corrected direct/section copy actions on desktop and phone with isolated records; preview service supports section destinations. Thumbnail permission denial has a targeted regression test.
 - [x] Ensure sharing previews choose the selected title image or an available gallery photo, including subfolders and paginated folders. Deployed gallery-share; all four live branded sharing links return image/jpeg. Fallback rules and cache-refresh links covered by tests; WhatsApp app caching remains unverified. Frontend link-refresh changes require publishing.

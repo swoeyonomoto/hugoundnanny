@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
-import { filmPosterUrl, posterSize } from "./gallery-posters";
+import { filmPosterUrl, firstFilmPosterUrl, posterSize } from "./gallery-posters";
 
 describe("film preview images", () => {
   it("turns a chosen gallery photo into a compressed preview", () => {
@@ -20,5 +20,10 @@ describe("film preview images", () => {
     expect(posterSize(3840, 2160)).toEqual({ width: 1600, height: 900 });
     expect(posterSize(1080, 1920)).toEqual({ width: 1080, height: 1920 });
     expect(posterSize(0, 0)).toEqual({ width: 0, height: 0 });
+  });
+  it("uses the first available film thumbnail for a gallery without photos", () => {
+    expect(firstFilmPosterUrl([{ poster: "" }, { poster: "https://example.test/frame.jpg" }])).toBe("https://example.test/frame.jpg");
+    expect(firstFilmPosterUrl([{ poster: "/gallery/cover.jpg" }])).toContain("size=w1024h768");
+    expect(firstFilmPosterUrl([])).toBeNull();
   });
 });

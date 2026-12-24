@@ -9,12 +9,19 @@ describe("film-frame preview saving", () => {
     mocks.draw.mockResolvedValue(new Blob(["frame"], { type: "image/jpeg" }));
     mocks.upload.mockRejectedValue(new Error("new row violates row-level security policy"));
     const onChange = vi.fn(), onMessage = vi.fn();
-    render(<FilmPosterField film={{ id: "f1", kind: "film", title: "Our film", url: "https://www.dropbox.com/scl/fi/sample/film.mp4?rlkey=public" }} galleryId="g1" photos={[]} onChange={onChange} onMessage={onMessage} />);
+    render(<FilmPosterField film={{ id: "f1", kind: "film", title: "Our film", url: "https://www.dropbox.com/scl/fi/sample/film.mp4?rlkey=public" }} galleryId="g1" photos={[]} onChange={onChange} onMessage={onMessage} onUseAsCover={vi.fn()} isCover={false} />);
     fireEvent.click(screen.getByRole("button", { name: "Moment aus dem Film" }));
     fireEvent.click(screen.getByRole("button", { name: "Diesen Moment verwenden" }));
     await waitFor(() => expect(onMessage).toHaveBeenCalledWith(expect.stringContaining("Upload-Berechtigung")));
     expect(mocks.draw).toHaveBeenCalled();
     expect(mocks.upload).toHaveBeenCalledWith("g1", "f1", expect.any(Blob));
     expect(onChange).not.toHaveBeenCalled();
+  });
+  it("uses a saved film frame as the gallery title and sharing image", () => {
+    const poster = "https://storage.test/gallery-posters/g1/f1-frame.jpg";
+    const onUseAsCover = vi.fn();
+    render(<FilmPosterField film={{ id: "f1", kind: "film", title: "Our film", url: "https://www.dropbox.com/scl/fi/sample/film.mp4?rlkey=public", poster }} galleryId="g1" photos={[]} onChange={vi.fn()} onMessage={vi.fn()} onUseAsCover={onUseAsCover} isCover={false} />);
+    fireEvent.click(screen.getByRole("button", { name: "Als Titel- & Vorschaubild" }));
+    expect(onUseAsCover).toHaveBeenCalledWith(poster);
   });
 });

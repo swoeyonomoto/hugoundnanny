@@ -15,6 +15,7 @@ import { dropboxVideoUrl, validGalleryFilm, validGalleryFolder } from "@/lib/gal
 import { GalleryPresentation, parseGalleryPresentation, withGalleryPresentation } from "@/lib/gallery-presentation";
 import { GalleryLanguage, loadGalleryLanguages, saveGalleryLanguage } from "@/lib/gallery-settings";
 import { galleryCoverAvailable, galleryShareBlock, galleryShareUrl } from "@/lib/gallery-sharing";
+import { filmPosterUrl, firstFilmPosterUrl } from "@/lib/gallery-posters";
 
 type Entry = { tag: string; name: string; path: string };
 type GalleryConfig = {
@@ -47,7 +48,10 @@ async function listDropbox(path: string) {
   return output;
 }
 
-const Cover = ({ item }: { item: GalleryConfig }) => <span className="ga-cover">{item.cover_path ? <img src={thumb(item.cover_path)} alt="" loading="lazy" /> : <span>{initials(item.couple_name) || "?"}</span>}</span>;
+const Cover = ({ item }: { item: GalleryConfig }) => {
+  const image = filmPosterUrl(item.cover_path, "w480h320") ?? firstFilmPosterUrl(parseFilms(item.films), "w480h320");
+  return <span className="ga-cover">{image ? <img src={image} alt="" loading="lazy" /> : <span>{initials(item.couple_name) || "?"}</span>}</span>;
+};
 
 const Toggle = ({ label, hint, checked, onChange }: { label: string; hint: string; checked: boolean; onChange: (value: boolean) => void }) => (
   <label className="ga-toggle"><span><strong>{label}</strong><small>{hint}</small></span><input type="checkbox" role="switch" className="ga-switch" checked={checked} onChange={(e) => onChange(e.target.checked)} /></label>
@@ -154,9 +158,10 @@ export default function GalleryWorkspace({ onMessage }: { onMessage: (message: s
     const header = parseGalleryPresentation(gallery.films);
     if (header.teaser && !parseFilms(gallery.films).some((film) => film.id === header.filmId && dropboxVideoUrl(film.url))) return onMessage("Bitte einen Dropbox-Film für den Teaser auswählen oder den Teaser ausschalten.");
     setSaving(true);
-    if (gallery.cover_path && !await galleryCoverAvailable(`${FN}?mode=thumb&size=w640h480&path=${encodeURIComponent(gallery.cover_path)}`)) {
+    const coverUrl = filmPosterUrl(gallery.cover_path, "w640h480");
+    if (gallery.cover_path && (!coverUrl || !await galleryCoverAvailable(coverUrl))) {
       setSaving(false);
-      return onMessage("Das Titelbild ist nicht erreichbar. Bitte unter Fotos das gewünschte Bild erneut auswählen, damit die Galerie und Link-Vorschau es anzeigen können.");
+      return onMessage("Das Titelbild ist nicht erreichbar. Bitte wählt es erneut – als Foto oder über ein Film-Vorschaubild.");
     }
     const { id, ...changes } = gallery;
     const { error } = await supabase.from("gallery_configs").update(changes as never).eq("id", id);
@@ -353,7 +358,7 @@ export default function GalleryWorkspace({ onMessage }: { onMessage: (message: s
           <label className="ga-wide">Dropbox-Dateilink oder Wistia-Link / ID<input value={film.url} placeholder="https://www.dropbox.com/scl/fi/…/film.mp4?…" onChange={(e) => set({ url: e.target.value })} /></label>
           <FilmTypeField value={film} onChange={set} />
           <label>Eigene Überschrift<input placeholder="z. B. Eure Geschichte in 30 Minuten" value={film.title} onChange={(e) => set({ title: e.target.value })} /></label>
-          <FilmPosterField film={film} galleryId={gallery.id} photos={photos} onChange={(poster) => set({ poster })} onMessage={onMessage} />
+          <FilmPosterField film={film} galleryId={gallery.id} photos={photos} onChange={(poster) => set({ poster })} onMessage={onMessage} isCover={Boolean(film.poster && gallery.cover_path === film.poster)} onUseAsCover={(poster) => { update("cover_path", poster); onMessage("Titelbild und Link-Vorschau gesetzt. Zum Übernehmen speichern."); }} />
         </div>
       </article>; })}
       <button type="button" className="ga-add" onClick={() => setFilms([...films, { id: `f${Date.now()}`, kind: "highlight", label: "Highlightfilm", title: "", url: "" }])}><Plus size={16} />Film hinzufügen</button>
@@ -372,7 +377,7 @@ export default function GalleryWorkspace({ onMessage }: { onMessage: (message: s
         </div>
         <div className="ga-share"><Button variant="outline" onClick={() => copyLink(gallery)}><Copy size={16} />WhatsApp-Link kopieren</Button><Button variant="ghost" onClick={() => view(gallery)}><ExternalLink size={16} />Galerie öffnen</Button></div>
         <div className="ga-share">{films.length > 0 && <Button variant="outline" onClick={() => copySectionLink(gallery, "video")}><FilmIcon size={16} />Film-zuerst-Link kopieren</Button>}{gallery.has_photos !== false && <Button variant="outline" onClick={() => copySectionLink(gallery, "photos")}><Images size={16} />Fotos-zuerst-Link kopieren</Button>}</div>
-        {!gallery.cover_path && <p className="text-xs text-muted-foreground">Kein Headerfoto gewählt – die Link-Vorschau nutzt dann das erste Bild der Galerie.</p>}
+        {!gallery.cover_path && <p className="text-xs text-muted-foreground">Kein Titelbild gewählt – die Link-Vorschau nutzt ein Galeriefoto oder bei einer reinen Filmgalerie ein Film-Vorschaubild.</p>}
       </div>
     </div>
 

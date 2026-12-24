@@ -12,6 +12,14 @@ export function filmPosterUrl(poster?: string | null, size = "w1024h768"): strin
   return /^https:\/\//i.test(value) ? value : null;
 }
 
+export function firstFilmPosterUrl(films: { poster?: string | null }[], size = "w1024h768"): string | null {
+  for (const film of films) {
+    const url = filmPosterUrl(film.poster, size);
+    if (url) return url;
+  }
+  return null;
+}
+
 /** Scale down to at most 1600px wide, never up, keeping the aspect ratio. */
 export function posterSize(width: number, height: number): { width: number; height: number } {
   if (!(width > 0) || !(height > 0)) return { width: 0, height: 0 };

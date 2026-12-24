@@ -25,6 +25,7 @@ function esc(value: string): string {
 }
 
 function mediaUrl(path: string): string {
+  if (/^https:\/\//i.test(path)) return path
   const base = Deno.env.get('SUPABASE_URL') ?? 'https://trfmpmwkkzdemcbutbuk.supabase.co'
   return `${base}/functions/v1/dropbox-media?mode=thumb&size=w2048h1536&path=${encodeURIComponent(path)}`
 }

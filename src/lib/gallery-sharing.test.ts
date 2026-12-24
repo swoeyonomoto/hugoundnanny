@@ -42,6 +42,14 @@ describe("gallery title-image sharing", () => {
     expect(galleryShareUrl(gallery)).not.toBe(galleryShareUrl({ ...gallery, dropbox_path: "/gallery/photos" }));
     expect(galleryShareUrl(gallery)).not.toBe(galleryShareUrl({ ...gallery, updated_at: "2026-12-25" }));
   });
+  it("refreshes a film-only preview when its film thumbnail changes", () => {
+    const gallery = { slug: "film-only", has_photos: false, cover_path: null, films: [{ id: "f1", poster: "https://storage.test/one.jpg" }] };
+    expect(galleryShareUrl(gallery)).not.toBe(galleryShareUrl({ ...gallery, films: [{ id: "f1", poster: "https://storage.test/two.jpg" }] }));
+    const link = new URL(galleryShareUrl(gallery));
+    expect(link.pathname).toBe("/functions/v1/gallery-share");
+    expect(link.searchParams.get("g")).toBe("film-only");
+    expect(link.searchParams.get("view")).toBeNull();
+  });
   it("rejects missing covers, error payloads and network failures before saving", async () => {
     const request = (response: Response) => (async () => response) as typeof fetch;
     expect(await galleryCoverAvailable("cover", request(new Response("image", { headers: { "content-type": "image/jpeg" } })))).toBe(true);
