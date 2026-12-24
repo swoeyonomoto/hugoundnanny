@@ -1,11 +1,18 @@
-type ShareGallery = { slug: string; cover_path?: string | null; updated_at?: string; dropbox_path?: string; film_image_paths?: string[] };
+type ShareGallery = { slug: string; active?: boolean; cover_path?: string | null; updated_at?: string; dropbox_path?: string; film_image_paths?: string[] };
+
+export function galleryShareBlock(gallery: ShareGallery, dirty: boolean): string | null {
+  if (dirty) return "Bitte zuerst speichern, damit der Link das gewählte Titelbild zeigt.";
+  if (gallery.active === false) return "Diese Galerie ist noch ein Entwurf. Bitte zuerst Galerie live aktivieren und speichern, dann den Link teilen.";
+  return null;
+}
 
 /** A new cover gets a new share URL so previously fetched previews aren't reused. */
-export function galleryShareUrl(gallery: ShareGallery): string {
-  const source = gallery.cover_path?.trim() || [gallery.dropbox_path, gallery.updated_at, ...(gallery.film_image_paths || [])].filter(Boolean).join("|") || "gallery";
+export function galleryShareUrl(gallery: ShareGallery, section?: "video" | "photos"): string {
+  const source = ["preview-2", gallery.cover_path?.trim(), gallery.dropbox_path, gallery.updated_at, ...(gallery.film_image_paths || [])].filter(Boolean).join("|");
   const version = Array.from(source)
     .reduce((hash, character) => Math.imul(hash ^ character.charCodeAt(0), 16777619) >>> 0, 2166136261)
     .toString(36);
+  if (section) return `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/gallery-share?g=${encodeURIComponent(gallery.slug)}&view=${section}&v=${version}`;
   return `https://gallery.hugo-nanny.de/${encodeURIComponent(gallery.slug)}?v=${version}`;
 }
 

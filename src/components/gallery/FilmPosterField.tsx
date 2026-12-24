@@ -25,7 +25,12 @@ export default function FilmPosterField({ film, galleryId, photos, onChange, onM
       onChange(await uploadFilmPoster(galleryId, film.id, await make()));
       setMode(null);
       onMessage("Vorschaubild gesetzt. Zum Übernehmen speichern.");
-    } catch { onMessage(failure); } finally { setBusy(false); }
+    } catch (error) {
+      const message = error && typeof error === "object" && "message" in error ? String(error.message) : "";
+      onMessage(/row.level security|not authorized|access.?denied|unauthorized/i.test(message)
+        ? "Das Vorschaubild wurde erstellt, aber dein Konto darf es noch nicht hochladen. Die Upload-Berechtigung für Galerie-Admins muss freigeschaltet werden. Du kannst weiterhin ein Galeriefoto auswählen."
+        : failure);
+    } finally { setBusy(false); }
   };
 
   const useFrame = () => {

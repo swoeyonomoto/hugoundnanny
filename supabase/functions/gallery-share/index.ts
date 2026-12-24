@@ -1,5 +1,6 @@
 import { getDropboxToken } from '../_shared/dropbox-token.ts'
 import { pickGalleryImage } from './pick-image.ts'
+import { galleryShareTarget } from './share-target.ts'
 
 // Serves a tiny HTML page for link previews (WhatsApp, iMessage, ...).
 // It carries the couple's names + header photo as og tags, then opens the
@@ -69,8 +70,8 @@ async function loadGallery(slug: string): Promise<Record<string, unknown> | null
   return row && row.active ? row : null
 }
 
-function html(slug: string, title: string, description: string, image: string): string {
-  const target = `${SITE}/gallery/${encodeURIComponent(slug)}`
+function html(slug: string, title: string, description: string, image: string, view: string | null): string {
+  const target = galleryShareTarget(slug, view)
   return `<!doctype html>
 <html lang="de">
 <head>
@@ -96,7 +97,8 @@ function html(slug: string, title: string, description: string, image: string): 
 }
 
 Deno.serve(async (req) => {
-  const slug = new URL(req.url).searchParams.get('g') ?? ''
+  const params = new URL(req.url).searchParams
+  const slug = params.get('g') ?? ''
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
     return new Response(null, { status: 302, headers: { Location: SITE } })
   }
@@ -113,7 +115,7 @@ Deno.serve(async (req) => {
     .join(' · ')
   const description = parts || 'Die Galerie von Hugo + Nanny'
   const image = (await pickImage(config)) ?? FALLBACK_IMAGE
-  return new Response(html(slug, title, description, image), {
+  return new Response(html(slug, title, description, image, params.get('view')), {
     status: 200,
     headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=120' },
   })

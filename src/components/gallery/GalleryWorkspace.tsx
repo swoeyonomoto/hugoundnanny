@@ -12,9 +12,9 @@ import FilmExtrasEditor from "@/components/gallery/FilmExtrasEditor";
 import { parseFilmExtras, withFilmExtras } from "@/lib/gallery-extras";
 import { filmTypeLabel } from "@/lib/gallery-films";
 import { dropboxVideoUrl, validGalleryFilm, validGalleryFolder } from "@/lib/gallery-media";
-import { GalleryPresentation, gallerySectionUrl, parseGalleryPresentation, withGalleryPresentation } from "@/lib/gallery-presentation";
+import { GalleryPresentation, parseGalleryPresentation, withGalleryPresentation } from "@/lib/gallery-presentation";
 import { GalleryLanguage, loadGalleryLanguages, saveGalleryLanguage } from "@/lib/gallery-settings";
-import { galleryCoverAvailable, galleryShareUrl } from "@/lib/gallery-sharing";
+import { galleryCoverAvailable, galleryShareBlock, galleryShareUrl } from "@/lib/gallery-sharing";
 
 type Entry = { tag: string; name: string; path: string };
 type GalleryConfig = {
@@ -122,14 +122,16 @@ export default function GalleryWorkspace({ onMessage }: { onMessage: (message: s
   const shareUrl = galleryShareUrl;
   const directUrl = (item: GalleryConfig) => `https://hugo-nanny.de/gallery/${encodeURIComponent(item.slug)}`;
   const copyLink = async (item: GalleryConfig, direct = false) => {
-    if (isDirty(item)) return onMessage("Bitte zuerst speichern, damit der Link das gewählte Titelbild zeigt.");
+    const blocked = galleryShareBlock(item, isDirty(item));
+    if (blocked) return onMessage(blocked);
     try {
-      await navigator.clipboard.writeText(direct ? directUrl(item) : shareUrl(item));
+      await navigator.clipboard.writeText(shareUrl(item));
       onMessage(direct ? "Direkter Galerie-Link kopiert." : "WhatsApp-Link kopiert – zeigt Namen, Datum und Headerfoto in der Vorschau.");
     } catch { onMessage("Link konnte nicht kopiert werden."); }
   };
   const shareGallery = async (item: GalleryConfig) => {
-    if (isDirty(item)) return onMessage("Bitte zuerst speichern, damit der Link das gewählte Titelbild zeigt.");
+    const blocked = galleryShareBlock(item, isDirty(item));
+    if (blocked) return onMessage(blocked);
     if (!navigator.share) return copyLink(item);
     try {
       await navigator.share({ title: item.couple_name, url: shareUrl(item) });
@@ -138,7 +140,9 @@ export default function GalleryWorkspace({ onMessage }: { onMessage: (message: s
     }
   };
   const copySectionLink = async (item: GalleryConfig, section: "video" | "photos") => {
-    try { await navigator.clipboard.writeText(gallerySectionUrl(item.slug, section)); onMessage(section === "video" ? "Film-zuerst-Link kopiert." : "Fotos-zuerst-Link kopiert."); }
+    const blocked = galleryShareBlock(item, isDirty(item));
+    if (blocked) return onMessage(blocked);
+    try { await navigator.clipboard.writeText(shareUrl(item, section)); onMessage(section === "video" ? "Film-zuerst-Link kopiert." : "Fotos-zuerst-Link kopiert."); }
     catch { onMessage("Link konnte nicht kopiert werden."); }
   };
   const view = (item: GalleryConfig) => window.open(`/gallery/${encodeURIComponent(item.slug)}`, "_blank", "noopener,noreferrer");
@@ -363,8 +367,8 @@ export default function GalleryWorkspace({ onMessage }: { onMessage: (message: s
         <div className="ga-form-grid">
           <label className="ga-wide">Link zum Teilen (mit Vorschau)<input readOnly value={shareUrl(gallery)} /></label>
           <label className="ga-wide">Direkter Link<input aria-label="Gallery share link" readOnly value={`https://hugo-nanny.de/gallery/${encodeURIComponent(gallery.slug)}`} /></label>
-          {films.length > 0 && <label className="ga-wide">Film zuerst<input readOnly value={gallerySectionUrl(gallery.slug, "video")} /></label>}
-          {gallery.has_photos !== false && <label className="ga-wide">Fotos zuerst<input readOnly value={gallerySectionUrl(gallery.slug, "photos")} /></label>}
+          {films.length > 0 && <label className="ga-wide">Film zuerst<input readOnly value={shareUrl(gallery, "video")} /></label>}
+          {gallery.has_photos !== false && <label className="ga-wide">Fotos zuerst<input readOnly value={shareUrl(gallery, "photos")} /></label>}
         </div>
         <div className="ga-share"><Button variant="outline" onClick={() => copyLink(gallery)}><Copy size={16} />WhatsApp-Link kopieren</Button><Button variant="ghost" onClick={() => view(gallery)}><ExternalLink size={16} />Galerie öffnen</Button></div>
         <div className="ga-share">{films.length > 0 && <Button variant="outline" onClick={() => copySectionLink(gallery, "video")}><FilmIcon size={16} />Film-zuerst-Link kopieren</Button>}{gallery.has_photos !== false && <Button variant="outline" onClick={() => copySectionLink(gallery, "photos")}><Images size={16} />Fotos-zuerst-Link kopieren</Button>}</div>

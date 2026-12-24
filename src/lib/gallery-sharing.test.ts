@@ -1,7 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { galleryCoverAvailable, galleryShareUrl, galleryTitlePhoto } from "./gallery-sharing";
+import { galleryCoverAvailable, galleryShareBlock, galleryShareUrl, galleryTitlePhoto } from "./gallery-sharing";
+import { galleryShareTarget } from "../../supabase/functions/gallery-share/share-target";
 
 describe("gallery title-image sharing", () => {
+  it("blocks all sharing of drafts and unsaved title images", () => {
+    expect(galleryShareBlock({ slug: "david-yassi", active: false }, false)).toContain("Entwurf");
+    expect(galleryShareBlock({ slug: "couple", active: true }, true)).toContain("zuerst speichern");
+    expect(galleryShareBlock({ slug: "couple", active: true }, false)).toBeNull();
+  });
+  it("gives section links crawler-readable previews and preserves the chosen section", () => {
+    const link = new URL(galleryShareUrl({ slug: "couple", active: true }, "video"));
+    expect(link.pathname).toBe("/functions/v1/gallery-share");
+    expect(link.searchParams.get("g")).toBe("couple");
+    expect(link.searchParams.get("view")).toBe("video");
+    expect(galleryShareTarget("couple", "video")).toBe("https://hugo-nanny.de/gallery/couple/video");
+    expect(galleryShareTarget("couple", "photos")).toBe("https://hugo-nanny.de/gallery/couple/photos");
+    expect(galleryShareTarget("couple", "https://evil.test")).toBe("https://hugo-nanny.de/gallery/couple");
+  });
+  it("refreshes even a selected cover link when the gallery changes", () => {
+    const gallery = { slug: "couple", cover_path: "/cover.jpg", updated_at: "today" };
+    expect(galleryShareUrl(gallery)).not.toBe(galleryShareUrl({ ...gallery, updated_at: "tomorrow" }));
+  });
   it("changes the WhatsApp URL when the selected title image changes", () => {
     const original = { slug: "laurin-meredith", cover_path: "/2026/laurin_meredith/first.jpg" };
     const changed = { ...original, cover_path: "/2026/laurin_meredith/fotodokumentation/selected.jpg" };
