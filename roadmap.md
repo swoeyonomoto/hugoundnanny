@@ -88,3 +88,4 @@
 - [x] Add overview card action menus for WhatsApp/direct link copying and supported device sharing. Checked all four sample galleries at desktop and 375px without opening editors; native sharing handoff stubbed, 129 tests pass. Not published.
 - [x] Gallery library with cards, search, quick switcher, switches, unsaved state and tap-to-pick photos.
 - [x] Film preview images (frame from film, gallery photo or upload; title image as fallback). 127 tests pass; checked desktop and 375px with sample galleries and a real film frame. Live signed-in saving and upload permission unverified. Not published.
+- [x] Copy the branded gallery.hugo-nanny.de link for every gallery, including film-only and section links. 159 tests pass; admin check confirms all copied links are branded. The branded host still needs a redirect to the preview service for the couple's photo to appear in WhatsApp. Frontend change needs publishing.

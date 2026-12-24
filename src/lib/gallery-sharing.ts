@@ -12,9 +12,9 @@ export function galleryShareUrl(gallery: ShareGallery, section?: "video" | "phot
   const version = Array.from(source)
     .reduce((hash, character) => Math.imul(hash ^ character.charCodeAt(0), 16777619) >>> 0, 2166136261)
     .toString(36);
-  const needsGalleryPreview = gallery.has_photos === false || /^https:\/\//i.test(gallery.cover_path?.trim() ?? "");
-  if (section || needsGalleryPreview) return `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/gallery-share?g=${encodeURIComponent(gallery.slug)}${section ? `&view=${section}` : ""}&v=${version}`;
-  return `https://gallery.hugo-nanny.de/${encodeURIComponent(gallery.slug)}?v=${version}`;
+  const query = new URLSearchParams({ v: version });
+  if (section) query.set("view", section);
+  return `https://gallery.hugo-nanny.de/${encodeURIComponent(gallery.slug)}?${query.toString()}`;
 }
 
 /** Never let asynchronous photo loading replace an explicitly chosen title image. */

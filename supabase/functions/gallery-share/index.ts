@@ -1,5 +1,6 @@
 import { getDropboxToken } from '../_shared/dropbox-token.ts'
 import { pickGalleryImage } from './pick-image.ts'
+import { galleryShareSlug } from './share-slug.ts'
 import { galleryShareTarget } from './share-target.ts'
 
 // Serves a tiny HTML page for link previews (WhatsApp, iMessage, ...).
@@ -99,7 +100,7 @@ function html(slug: string, title: string, description: string, image: string, v
 
 Deno.serve(async (req) => {
   const params = new URL(req.url).searchParams
-  const slug = params.get('g') ?? ''
+  const slug = galleryShareSlug(req.url)
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
     return new Response(null, { status: 302, headers: { Location: SITE } })
   }
