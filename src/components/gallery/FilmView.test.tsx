@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import FilmView, { Film } from "./FilmView";
 
@@ -19,5 +19,18 @@ describe("gallery film headlines", () => {
     expect(screen.getByText("Highlight reel")).toBeInTheDocument();
     expect(screen.getByText("Highlight clip")).toBeInTheDocument();
     expect(screen.getByText("Documentary edit")).toBeInTheDocument();
+  });
+
+  it("shows a still before a Dropbox film starts: its own preview, else the gallery's title image", () => {
+    const url = "https://www.dropbox.com/scl/fi/abc/film.mp4?rlkey=k&dl=0";
+    const { container } = render(<FilmView films={[
+      { id: "a", kind: "highlight", title: "A", url, poster: "https://example.test/own.jpg" },
+      { id: "b", kind: "film", title: "B", url },
+    ]} images={[]} fallbackPoster="https://example.test/cover.jpg" t={(_, en) => en} />);
+    const posters = [...container.querySelectorAll(".gf-poster img")].map((image) => image.getAttribute("src"));
+    expect(posters).toEqual(["https://example.test/own.jpg", "https://example.test/cover.jpg"]);
+    expect(container.querySelector("video")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "A - play" }));
+    expect(container.querySelectorAll("video")).toHaveLength(1);
   });
 });

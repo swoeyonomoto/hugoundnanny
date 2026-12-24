@@ -16,6 +16,16 @@ export function dropboxVideoUrl(value: string): string | null {
   }
 }
 
+/** Same film from Dropbox's file host, which lets the admin read a frame from it for a preview image. */
+export function dropboxFrameUrl(value: string): string | null {
+  const raw = dropboxVideoUrl(value);
+  if (!raw) return null;
+  const url = new URL(raw);
+  url.hostname = "dl.dropboxusercontent.com";
+  url.searchParams.delete("raw");
+  return url.toString();
+}
+
 export function validGalleryFilm(value: string): boolean {
   return Boolean(dropboxVideoUrl(value)) || /^[a-z0-9]+$/i.test(value.trim()) || /^https:\/\/(?:[a-z0-9-]+\.)?(?:wistia\.com|wistia\.net)\//i.test(value.trim());
 }

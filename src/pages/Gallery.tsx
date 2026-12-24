@@ -413,7 +413,7 @@ const GalleryContent = () => {
         </div>
       </section>
 
-      {mode === "film" ? <main id="gal-main"><FilmView films={films} images={filmImages.map((p) => img(p, "w2048h1536"))} t={t} /></main> :
+      {mode === "film" ? <main id="gal-main"><FilmView films={films} images={filmImages.map((p) => img(p, "w2048h1536"))} fallbackPoster={(hero?.path || g.cover || filmImages[0]) ? img(hero?.path || g.cover || filmImages[0], "w1024h768") : null} t={t} /></main> :
       <main id="gal-main" className="wrap gal-main">
         <RevealOnScroll className="gal-gallery-head">
            <p className="gal-label">{t(g.labelDe || "Eure Geschichte", g.labelEn || "Your story")}</p>

@@ -72,3 +72,11 @@ describe("readyPrefix", () => {
     expect(readyPrefix([0, 1], (i) => known.has(i))).toBe(2);
   });
 });
+
+describe("film frame source", () => {
+  it("reads frames from Dropbox's file host and only for Dropbox file links", async () => {
+    const { dropboxFrameUrl } = await import("./gallery-media");
+    expect(dropboxFrameUrl("https://www.dropbox.com/scl/fi/abc/film.mp4?rlkey=k&dl=0")).toBe("https://dl.dropboxusercontent.com/scl/fi/abc/film.mp4?rlkey=k");
+    expect(dropboxFrameUrl("https://fast.wistia.net/medias/abc")).toBeNull();
+  });
+});
