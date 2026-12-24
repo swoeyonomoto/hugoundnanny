@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronsUpDown, Copy, ExternalLink, Film as FilmIcon, Images, LayoutGrid, Plus, Save, Search, Share2, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronsUpDown, Copy, ExternalLink, Film as FilmIcon, Images, LayoutGrid, MoreHorizontal, Pencil, Plus, Save, Search, Share2, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Film, parseFilms } from "@/components/gallery/FilmView";
 import FilmTypeField from "@/components/gallery/FilmTypeField";
 import FilmPosterField from "@/components/gallery/FilmPosterField";
@@ -116,11 +117,21 @@ export default function GalleryWorkspace({ onMessage }: { onMessage: (message: s
   const open = (id: string) => { setActiveId(id); setCreating(false); setSwitching(false); setQuery(""); onMessage(""); window.scrollTo({ top: 0 }); };
   const toLibrary = () => { setActiveId(""); setCreating(false); setSwitching(false); setQuery(""); };
 
-  const copyLink = async (item: GalleryConfig) => {
+  const shareUrl = (item: GalleryConfig) => `https://gallery.hugo-nanny.de/${encodeURIComponent(item.slug)}`;
+  const directUrl = (item: GalleryConfig) => `https://hugo-nanny.de/gallery/${encodeURIComponent(item.slug)}`;
+  const copyLink = async (item: GalleryConfig, direct = false) => {
     try {
-      await navigator.clipboard.writeText(`https://gallery.hugo-nanny.de/${encodeURIComponent(item.slug)}`);
-      onMessage("WhatsApp-Link kopiert – zeigt Namen, Datum und Headerfoto in der Vorschau.");
-    } catch { onMessage("WhatsApp-Link konnte nicht kopiert werden."); }
+      await navigator.clipboard.writeText(direct ? directUrl(item) : shareUrl(item));
+      onMessage(direct ? "Direkter Galerie-Link kopiert." : "WhatsApp-Link kopiert – zeigt Namen, Datum und Headerfoto in der Vorschau.");
+    } catch { onMessage("Link konnte nicht kopiert werden."); }
+  };
+  const shareGallery = async (item: GalleryConfig) => {
+    if (!navigator.share) return copyLink(item);
+    try {
+      await navigator.share({ title: item.couple_name, url: shareUrl(item) });
+    } catch (error) {
+      if (!(error instanceof Error && error.name === "AbortError")) onMessage("Teilen nicht verfügbar. Bitte den Link kopieren.");
+    }
   };
   const view = (item: GalleryConfig) => window.open(`/gallery/${encodeURIComponent(item.slug)}`, "_blank", "noopener,noreferrer");
 
@@ -188,8 +199,20 @@ export default function GalleryWorkspace({ onMessage }: { onMessage: (message: s
         </span>
       </button>
       <div className="ga-card-actions">
-        <Button variant="ghost" size="icon" title="WhatsApp-Link kopieren" aria-label={`Link zu ${item.couple_name} kopieren`} onClick={() => copyLink(item)}><Copy size={16} /></Button>
-        <Button variant="ghost" size="icon" title="Galerie ansehen" aria-label={`${item.couple_name} ansehen`} onClick={() => view(item)}><ExternalLink size={16} /></Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" title="Galerie-Aktionen" aria-label={`Aktionen für ${item.couple_name}`}><MoreHorizontal size={20} /></Button></DropdownMenuTrigger>
+          <DropdownMenuContent className="ga-gallery-menu" align="end" sideOffset={8} collisionPadding={12}>
+            <DropdownMenuLabel>{item.couple_name}</DropdownMenuLabel>
+            {!item.active && <p className="ga-menu-note">Entwurf – vor dem Verschicken live schalten.</p>}
+            <DropdownMenuItem onSelect={() => open(item.id)}><Pencil size={16} />Galerie bearbeiten</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => view(item)}><ExternalLink size={16} />Galerie ansehen</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel>Teilen</DropdownMenuLabel>
+            <DropdownMenuItem onSelect={() => { void copyLink(item); }}><Copy size={16} />WhatsApp-Link kopieren</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => { void copyLink(item, true); }}><Copy size={16} />Direkten Link kopieren</DropdownMenuItem>
+            {typeof navigator.share === "function" && <DropdownMenuItem onSelect={() => { void shareGallery(item); }}><Share2 size={16} />Über andere App teilen</DropdownMenuItem>}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </article>; })}</div>
     <details className="ga-shop-details"><summary>Shop-Produkte verwalten</summary><div className="ga-product-list">{products.map((product) => <article key={product.id}><div className="ga-product-fields">
