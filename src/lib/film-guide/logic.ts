@@ -3,102 +3,179 @@ import { defaultSettings, type GuideSettings } from './settings';
 export type Language = 'en' | 'de';
 export type Days = 'one' | 'two' | 'three';
 export type Crew = 'one' | 'two';
+export type ContactVia = 'whatsapp' | 'email' | 'both';
+export type ContactKey = 'email' | 'wa1' | 'wa2';
 export interface GuideAnswers {
-  names: string; start: string; loved: string[]; lovedNote: string; style: string;
-  days: Days; crew: Crew; daysNote: string; extraHours: number;
-  shootLen: 'h1' | 'h15' | 'h2'; shootWhen: string; voices: string[];
-  speechCount: string; speechesFilm: string[]; extras: string[];
-  socialCount: number; photoDays: number; contentDays: number; discount: number; currency: 'EUR' | 'HKD';
-  date: string; place: string; guests: string; contactVia: 'whatsapp' | 'email'; contact: string; story: string;
+  guide_version: 2;
+  feel: string[]; feelNote: string; people: string; nervous: string[]; nervousNote: string;
+  style: string; moments: string[]; custom: boolean; days: Days; crew: Crew; extraHours: number; photoDays: number; daysNote: string;
+  shootLen: 'h1' | 'h15' | 'h2'; shootWhen: string; extras: string[];
+  names: string; date: string; place: string; guests: string; contactVia: ContactVia; wa1: string; wa2: string; email: string; story: string;
+  /** Only priced and shown for couples who saved it in the earlier guide. */
+  contentDays: number; discount: number; currency: 'EUR' | 'HKD';
 }
 export const initialAnswers: GuideAnswers = {
-  names: '', start: '', loved: [], lovedNote: '', style: '', days: 'two', crew: 'two', daysNote: '', extraHours: 0,
-  shootLen: 'h1', shootWhen: '', voices: [], speechCount: '', speechesFilm: [], extras: [],
-  socialCount: 1, photoDays: 0, contentDays: 0, discount: 0, currency: 'HKD',
-  date: '', place: '', guests: '', contactVia: 'whatsapp', contact: '', story: '',
+  guide_version: 2,
+  feel: [], feelNote: '', people: '', nervous: [], nervousNote: '',
+  style: '', moments: [], custom: false, days: 'one', crew: 'one', extraHours: 0, photoDays: 0, daysNote: '',
+  shootLen: 'h1', shootWhen: '', extras: [],
+  names: '', date: '', place: '', guests: '', contactVia: 'whatsapp', wa1: '', wa2: '', email: '', story: '',
+  contentDays: 0, discount: 0, currency: 'HKD',
 };
-export const chapterIds = ['intro','how','film','style','days','crew','shoot','voices','speeches','extras','about','plan'] as const;
+export const chapterIds = ['intro', 'you', 'style', 'moments', 'rec', 'shoot', 'extras', 'about', 'plan', 'sent'] as const;
 export type Chapter = typeof chapterIds[number];
+/** Page number shown as "01 / 08"; intro and sent have none. */
+export const chapterNumber = (id: Chapter) => (id === 'intro' || id === 'sent' ? 0 : chapterIds.indexOf(id));
+export const LAST_NUMBER = 8;
+export const planStep = chapterIds.indexOf('plan');
+export const recStep = chapterIds.indexOf('rec');
+export const MOMENTS = ['both', 'story', 'details', 'around'] as const;
+export const EXTRAS = ['feature', 'speeches', 'ceremony', 'social', 'letters', 'super8', 'vhs', 'photo'] as const;
+const RANK = { one: 1, two: 2, three: 3 } as const;
+export const dayCount = (days: Days) => RANK[days];
 export const round50 = (amount: number) => Math.round(amount / 50) * 50;
-export function startingLanguage(search: string, browser: string): Language {
+export function startingLanguage(search: string, _browser?: string): Language {
   const query = new URLSearchParams(search).get('lang');
   return query === 'en' || query === 'de' ? query : 'en';
 }
 export function formatMoney(amount: number, lang: Language) { return `€ ${amount.toLocaleString(lang === 'de' ? 'de-DE' : 'en-US')}`; }
-export function filmPrice(days: Days, crew: Crew, settings = defaultSettings) {
+
+/* ── coverage ── */
+export function filmPrice(days: Days, crew: Crew, settings: GuideSettings = defaultSettings) {
   return crew === 'one' ? settings.coverage_one_cam[days] : round50(settings.coverage_one_cam[days] * settings.second_cam_factor[days]);
 }
-export function selectedExtras(a: GuideAnswers) {
-  return a.days === 'three' ? [...new Set([...a.extras.filter(x => x !== 'none'), 'feature', 'social'])] : a.extras;
+const has = (a: GuideAnswers, moment: string) => a.moments.includes(moment);
+/** The moments decide what we recommend. Small wishes get a small recommendation. */
+export function recommend(a: Pick<GuideAnswers, 'moments'>): { days: Days; crew: Crew } {
+  return { days: a.moments.includes('around') ? 'two' : 'one', crew: a.moments.includes('both') || a.moments.includes('story') ? 'two' : 'one' };
 }
-export function updateAnswer<K extends keyof GuideAnswers>(a: GuideAnswers, key: K, value: GuideAnswers[K]): GuideAnswers {
-  const next = { ...a, [key]: value };
-  if (key === 'start') {
-    if (value === 'recommended') { next.days = 'two'; next.crew = 'two'; }
-    if (value === 'light') { next.days = 'one'; next.crew = 'one'; }
-  }
-  if (next.days !== a.days) {
-    if ((next.days === 'one' && next.shootWhen === 'daybefore') || (a.days === 'three' && next.shootWhen === 'dayafter')) next.shootWhen = '';
-    if (next.days === 'three') {
-      if (!next.shootWhen) next.shootWhen = 'dayafter';
-      next.extras = next.extras.filter(x => x !== 'none');
-    }
-  }
-  if (next.voices.includes('none')) { next.speechCount = ''; next.speechesFilm = []; }
-  if (key === 'extras') {
-    if (next.extras.includes('photo') && !next.photoDays) next.photoDays = 1;
-    if (!next.extras.includes('photo')) next.photoDays = 0;
-    if (!next.extras.includes('social')) next.socialCount = 1;
-  }
+/** Things the chosen coverage already contains - never charged twice. */
+export function isIncluded(a: GuideAnswers, key: string, id: string) {
+  const three = a.days === 'three';
+  if (three && key === 'extras' && (id === 'feature' || id === 'social')) return true;
+  if (three && key === 'shootWhen' && id === 'dayafter') return true;
+  if (three && key === 'shootLen' && a.shootWhen === 'dayafter') return true;
+  return false;
+}
+export function isAvailable(a: GuideAnswers, key: string, id: string) {
+  if (key === 'shootWhen' && id === 'daybefore') return a.days !== 'one';
+  return true;
+}
+/** Keeps dependent answers consistent after the days change. */
+export function normalize(a: GuideAnswers, prevDays?: Days): GuideAnswers {
+  const next = { ...a };
+  if (next.shootWhen && !isAvailable(next, 'shootWhen', next.shootWhen)) next.shootWhen = '';
+  if (prevDays === 'three' && next.days !== 'three' && next.shootWhen === 'dayafter') next.shootWhen = '';
+  if (next.days === 'three' && !next.shootWhen) next.shootWhen = 'dayafter';
   return next;
 }
 export function toggleMulti(values: string[], value: string) {
   if (values.includes(value)) return values.filter(x => x !== value);
   return value === 'none' ? ['none'] : [...values.filter(x => x !== 'none'), value];
 }
-export function missingAnswers(chapter: Chapter, a: GuideAnswers): string[] {
-  switch (chapter) {
-    case 'how': return a.start ? [] : ['start'];
-    case 'film': return a.loved.length ? [] : ['loved'];
-    case 'style': return a.style ? [] : ['style'];
-    case 'days': return a.days ? [] : ['days'];
-    case 'crew': return a.crew ? [] : ['crew'];
-    case 'shoot': return [!a.shootLen && 'shootLen', !a.shootWhen && 'shootWhen'].filter((x): x is string => Boolean(x));
-    case 'voices': return a.voices.length ? [] : ['voices'];
-    case 'speeches': return a.voices.includes('none') || a.speechCount ? [] : ['speechCount'];
-    case 'extras': return a.days === 'three' || a.extras.length ? [] : ['extras'];
-    case 'about': return ['names','date','contact'].filter(key => !String(a[key as keyof GuideAnswers]).trim());
-    default: return [];
-  }
+type ListKey = 'feel' | 'nervous' | 'moments' | 'extras';
+export function pickOption(a: GuideAnswers, key: ListKey | 'style' | 'shootLen' | 'shootWhen', id: string): GuideAnswers {
+  if (key === 'style' || key === 'shootLen' || key === 'shootWhen') return normalize({ ...a, [key]: id } as GuideAnswers);
+  if (isIncluded(a, key, id)) return a;
+  let next: GuideAnswers = { ...a, [key]: toggleMulti(a[key], id) };
+  const prev = a.days;
+  if (key === 'moments' && !next.custom) next = { ...next, ...recommend(next) };
+  return normalize(next, prev);
 }
-export function nextChapter(step: number, direction: 1 | -1, a: GuideAnswers) {
-  let next = step + direction;
-  if (chapterIds[next] === 'speeches' && a.voices.includes('none')) next += direction;
-  return Math.max(0, Math.min(chapterIds.length - 1, next));
+export function chooseCoverage(a: GuideAnswers, days: Days, crew: Crew): GuideAnswers {
+  const r = recommend(a);
+  return normalize({ ...a, days, crew, custom: !(r.days === days && r.crew === crew) }, a.days);
 }
+export const MAX_EXTRA_HOURS = 6;
+export const stepExtraHours = (a: GuideAnswers, dir: 1 | -1): GuideAnswers => ({ ...a, extraHours: Math.max(0, Math.min(Math.max(MAX_EXTRA_HOURS, a.extraHours || 0), (a.extraHours || 0) + dir)) });
+/** Photography follows the booked film days by default (stored 0) and can be lowered. */
+export const photoDays = (a: Pick<GuideAnswers, 'photoDays' | 'days'>) => Math.max(1, Math.min(a.photoDays || 9, RANK[a.days]));
+export function stepPhotoDays(a: GuideAnswers, dir: 1 | -1): GuideAnswers {
+  const n = Math.max(1, Math.min(RANK[a.days], photoDays(a) + dir));
+  return { ...a, photoDays: n === RANK[a.days] ? 0 : n };
+}
+export const extrasAll = (a: GuideAnswers) => EXTRAS.filter(x => a.extras.includes(x) || isIncluded(a, 'extras', x));
+
+/* ── prices ── */
+export const statementsPrice = (a: GuideAnswers, settings: GuideSettings = defaultSettings, crew: Crew = a.crew) => (has(a, 'story') && crew === 'one' ? settings.prices.voices.interviews : 0);
+/** Price of an option before inclusions. The couple shoot length is part of the booked hours and never charged. */
+export function optionCost(a: GuideAnswers, key: string, id: string, settings: GuideSettings = defaultSettings): number {
+  const p = settings.prices;
+  if (key === 'shootWhen') return id === 'dayafter' ? p.shootWhen.dayafter : 0;
+  if (key !== 'extras') return 0;
+  if (id === 'photo') return p.photographer.day * photoDays(a);
+  if (id === 'speeches') return p.speechesFilm;
+  if (id === 'letters') return p.voices.letters;
+  if (id === 'feature' || id === 'social' || id === 'ceremony' || id === 'super8' || id === 'vhs') return p.extras[id];
+  return 0;
+}
+export const optionCharge = (a: GuideAnswers, key: string, id: string, settings: GuideSettings = defaultSettings) => (isIncluded(a, key, id) ? 0 : optionCost(a, key, id, settings));
 export interface PriceLine { key: string; amount: number; }
 export function priceLines(a: GuideAnswers, settings: GuideSettings = defaultSettings): PriceLine[] {
-  const p = settings.prices;
   const lines: PriceLine[] = [{ key: 'film', amount: filmPrice(a.days, a.crew, settings) }];
-  if (a.extraHours) lines.push({ key: 'extraHours', amount: a.extraHours * p.extraHour[a.crew] });
-  if (a.shootLen) lines.push({ key: `shootLen.${a.shootLen}`, amount: 0 });
-  if (a.shootWhen === 'dayafter') lines.push({ key: 'shootWhen.dayafter', amount: a.days === 'three' ? 0 : p.shootWhen.dayafter });
-  for (const voice of a.voices) lines.push({ key: `voices.${voice}`, amount: p.voices[voice as keyof typeof p.voices] ?? 0 });
-  if (!a.voices.includes('none') && a.speechesFilm.length) lines.push({ key: 'speechesFilm.yes', amount: p.speechesFilm });
-  for (const extra of selectedExtras(a)) {
-    const unit = a.days === 'three' && ['feature','social'].includes(extra) ? 0 : p.extras[extra as keyof typeof p.extras] ?? 0;
-    lines.push({ key: `extras.${extra}`, amount: extra === 'social' ? unit * Math.max(1, a.socialCount) : extra === 'photo' ? 0 : unit });
-  }
-  if (a.extras.includes('photo')) lines.push({ key: 'photoDays', amount: Math.max(1, a.photoDays) * p.photographer.day });
-  if (a.contentDays) lines.push({ key: 'contentDays', amount: a.contentDays * p.contentCreator.day });
+  if (a.extraHours) lines.push({ key: 'extraHours', amount: a.extraHours * settings.prices.extraHour[a.crew] });
+  const add = (key: string, id: string) => {
+    if (isIncluded(a, key, id)) lines.push({ key: `${key}.${id}`, amount: 0 });
+    else if (optionCost(a, key, id, settings)) lines.push({ key: `${key}.${id}`, amount: optionCost(a, key, id, settings) });
+  };
+  add('shootLen', a.shootLen);
+  if (a.shootWhen) add('shootWhen', a.shootWhen);
+  if (has(a, 'story')) lines.push({ key: 'statements', amount: statementsPrice(a, settings) });
+  for (const extra of extrasAll(a)) add('extras', extra);
+  if (a.contentDays > 0) lines.push({ key: 'contentDays', amount: a.contentDays * settings.prices.contentCreator.day });
   return lines;
 }
-export function subtotal(a: GuideAnswers, settings = defaultSettings) { return round50(priceLines(a, settings).reduce((sum, line) => sum + line.amount, 0)); }
-export function discountAmount(a: GuideAnswers, settings = defaultSettings) { return round50(subtotal(a, settings) * Math.min(100, Math.max(0, a.discount)) / 100); }
-export function estimate(a: GuideAnswers, settings = defaultSettings) { return round50(subtotal(a, settings) - discountAmount(a, settings)); }
-export function packageFor(amount: number, settings = defaultSettings) { return [...settings.packages].sort((a,b) => b.from-a.from).find(p => amount >= p.from); }
-export function hoursText(a: GuideAnswers, lang: Language, settings = defaultSettings) {
-  const additional = { one: 0, two: 1, three: 2 }[a.days];
-  const unit = lang === 'de' ? 'Std.' : 'h';
-  return `${lang === 'de' ? 'Hochzeitstag' : 'Wedding day'} ${settings.hours.first} ${unit}${additional ? ` + ${additional} × ${settings.hours.extra} ${unit}` : ''}${a.extraHours ? ` + ${a.extraHours} ${unit} extra` : ''} = ${settings.hours.first + additional * settings.hours.extra + a.extraHours} ${unit}`;
+export function subtotal(a: GuideAnswers, settings: GuideSettings = defaultSettings) { return round50(priceLines(a, settings).reduce((sum, line) => sum + line.amount, 0)); }
+export function discountAmount(a: GuideAnswers, settings: GuideSettings = defaultSettings) { return round50(subtotal(a, settings) * Math.min(100, Math.max(0, Number(a.discount) || 0)) / 100); }
+export function estimate(a: GuideAnswers, settings: GuideSettings = defaultSettings) { return round50(subtotal(a, settings) - discountAmount(a, settings)); }
+export function packageFor(amount: number, settings: GuideSettings = defaultSettings) { return [...settings.packages].sort((a, b) => b.from - a.from).find(p => amount >= p.from); }
+
+/* ── hours ── */
+export function coverageHours(a: Pick<GuideAnswers, 'days' | 'extraHours'>, settings: GuideSettings = defaultSettings) {
+  return settings.hours.first + (RANK[a.days] - 1) * settings.hours.extra + (a.extraHours || 0);
+}
+export function hoursText(a: GuideAnswers, lang: Language, settings: GuideSettings = defaultSettings) {
+  const de = lang === 'de', n = RANK[a.days] - 1, u = de ? ' Std.' : ' h';
+  let s = (de ? 'Hochzeitstag ' : 'Wedding day ') + settings.hours.first + u;
+  if (n) s += ` + ${n} × ${settings.hours.extra}${u}`;
+  if (a.extraHours) s += ` + ${a.extraHours}${u} extra`;
+  return `${s} = ${coverageHours(a, settings)}${u}`;
+}
+export const SHOOT_HOURS = { h1: 1, h15: 1.5, h2: 2 } as const;
+
+/* ── contact ── */
+/** The contact fields that belong to the chosen way. */
+export function contactKeys(a: Pick<GuideAnswers, 'contactVia'>): ContactKey[] {
+  return [...(a.contactVia !== 'email' ? ['wa1', 'wa2'] as const : []), ...(a.contactVia !== 'whatsapp' ? ['email'] as const : [])];
+}
+export type ContactProblem = '' | 'empty' | 'email' | 'number' | 'same';
+export function contactProblem(a: Pick<GuideAnswers, ContactKey>, key: ContactKey): ContactProblem {
+  const v = String(a[key] || '').trim(), digits = v.replace(/\D/g, '');
+  if (!v) return 'empty';
+  if (key === 'email') return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'email';
+  if (!/^[+\d\s()/.-]+$/.test(v) || digits.length < 8 || digits.length > 15) return 'number';
+  if (key === 'wa2' && digits === String(a.wa1 || '').replace(/\D/g, '')) return 'same';
+  return '';
+}
+export const contactOk = (a: GuideAnswers) => contactKeys(a).every(key => !contactProblem(a, key));
+/** What is stored in the lead's contact column: email first, then the numbers that belong to the chosen way. */
+export function contactValue(a: Pick<GuideAnswers, ContactKey | 'contactVia'>) {
+  return [a.email, ...(a.contactVia !== 'email' ? [a.wa1, a.wa2] : [])].map(x => String(x || '').trim()).filter(Boolean).join(' · ').slice(0, 200);
+}
+/** "Mira + Jonas" -> the two names, for the labels of the number fields. */
+export function partnerNames(names: string): [string, string] | null {
+  const n = names.split(/\s*(?:\+|&|,|\bund\b|\band\b)\s*/i).map(x => x.trim()).filter(Boolean);
+  return n.length === 2 ? [n[0], n[1]] : null;
+}
+
+/* ── navigation ── */
+export function missingAnswers(chapter: Chapter, a: GuideAnswers): string[] {
+  switch (chapter) {
+    case 'intro': return contactProblem(a, 'email') ? ['email'] : [];
+    case 'you': return a.feel.length ? [] : ['feel'];
+    case 'style': return a.style ? [] : ['style'];
+    case 'shoot': return [!a.shootLen && 'shootLen', !a.shootWhen && 'shootWhen'].filter((x): x is string => Boolean(x));
+    case 'about': return [!a.names.trim() && 'names', !a.date && 'date', ...contactKeys(a).filter(key => contactProblem(a, key))].filter((x): x is string => Boolean(x));
+    default: return [];
+  }
 }

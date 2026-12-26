@@ -51,7 +51,7 @@ export default function FilmGuideOfferEditor({ stored, discount, names, link, au
     <div className="film-guide-page"><OfferPrice offer={{ ...d, valid_until: d.valid_until || undefined }} lang="en" /></div>
     <div className="fga-actions">
       <Button onClick={save}><Save size={16} /> Save offer</Button>
-      <Button variant="outline" onClick={() => window.open(link, '_blank', 'noopener,noreferrer')}><ExternalLink size={16} /> Open couple page</Button>
+      <Button variant="outline" onClick={() => window.open(`${link}?view=1`, '_blank', 'noopener,noreferrer')}><ExternalLink size={16} /> Open couple page</Button>
       <Button variant="outline" onClick={() => onCopy(`Hi ${names || 'you two'}! 🤍 Here's your custom offer for your wedding film: ${link}`)}><Copy size={16} /> Copy WhatsApp text</Button>
     </div>
   </section>;

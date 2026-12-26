@@ -73,97 +73,36 @@ export const defaultSettings = {
   ]
 };
 export type GuideSettings = typeof defaultSettings;
+// Bundled fallback segments of the reel, used until the admin stores a clip for the key.
 export const optionClips: Record<string, { start: number; end: number }> = {
-  "style.natural": {
-    "start": 45,
-    "end": 50
-  },
-  "style.composed": {
-    "start": 41.5,
-    "end": 44
-  },
-  "style.mix": {
-    "start": 1,
-    "end": 4
-  },
-  "days.one": {
-    "start": 56,
-    "end": 60
-  },
-  "days.two": {
-    "start": 9,
-    "end": 12.5
-  },
-  "days.three": {
-    "start": 51.5,
-    "end": 56
-  },
-  "crew.one": {
-    "start": 15.5,
-    "end": 17.5
-  },
-  "crew.two": {
-    "start": 53.5,
-    "end": 56
-  },
-  "shootWhen.golden": {
-    "start": 11.5,
-    "end": 15
-  },
-  "shootWhen.firstlook": {
-    "start": 17,
-    "end": 19.5
-  },
-  "shootWhen.both": {
-    "start": 11.5,
-    "end": 19.5
-  },
-  "shootWhen.daybefore": {
-    "start": 5.5,
-    "end": 9
-  },
-  "shootWhen.dayafter": {
-    "start": 51.5,
-    "end": 54
-  },
-  "voices.interviews": {
-    "start": 35.5,
-    "end": 40
-  },
-  "voices.letters": {
-    "start": 47.5,
-    "end": 51
-  },
-  "voices.vows": {
-    "start": 9.5,
-    "end": 12
-  },
-  "voices.none": {
-    "start": 23.5,
-    "end": 29
-  },
-  "extras.feature": {
-    "start": 19.5,
-    "end": 24
-  },
-  "extras.social": {
-    "start": 55.5,
-    "end": 58
-  },
-  "extras.ceremony": {
-    "start": 33,
-    "end": 36
-  },
-  "extras.super8": {
-    "start": 0.5,
-    "end": 3.5
-  },
-  "extras.vhs": {
-    "start": 57.5,
-    "end": 60
-  },
-  "extras.photo": {
-    "start": 39.5,
-    "end": 42
-  }
+  "style.natural": { start: 45, end: 50 },
+  "style.composed": { start: 41.5, end: 44 },
+  "style.mix": { start: 1, end: 4 },
+  "moments.both": { start: 17, end: 19.5 },
+  "moments.story": { start: 35.5, end: 40 },
+  "moments.details": { start: 41.5, end: 44 },
+  "moments.around": { start: 9, end: 12.5 },
+  "shootWhen.golden": { start: 11.5, end: 15 },
+  "shootWhen.firstlook": { start: 17, end: 19.5 },
+  "shootWhen.both": { start: 11.5, end: 19.5 },
+  "shootWhen.daybefore": { start: 5.5, end: 9 },
+  "shootWhen.dayafter": { start: 51.5, end: 54 },
+  "extras.feature": { start: 19.5, end: 24 },
+  "extras.social": { start: 55.5, end: 58 },
+  "extras.ceremony": { start: 33, end: 36 },
+  "extras.super8": { start: 0.5, end: 3.5 },
+  "extras.vhs": { start: 57.5, end: 60 },
+  "extras.photo": { start: 39.5, end: 42 },
+};
+// Keys the admin clips tab offers even before a row exists.
+export const newClipKeys = ["moments.both", "moments.story", "moments.details", "moments.around"] as const;
+// Bundled chapter segments: desk = only shown on wide screens, clip = nothing plays until one option is chosen, big = full 3:2 picture.
+export const chapterMedia: Record<string, { start: number; end: number; desk?: boolean; clip?: string; big?: boolean }> = {
+  intro: { start: 0, end: 60 },
+  you: { start: 13.8, end: 17.5, desk: true },
+  style: { start: 1, end: 4, clip: "style.mix", big: true },
+  moments: { start: 9, end: 12.5 },
+  shoot: { start: 11.5, end: 15 },
+  extras: { start: 19.5, end: 24 },
+  about: { start: 40.8, end: 44.9, desk: true },
 };
