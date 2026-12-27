@@ -47,3 +47,7 @@
 @media(max-width:700px){.fga-metrics {grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;}.fga-search {width:100%;max-width:none;}.fga-detail-meta {grid-template-columns:minmax(0,1fr);}.fga-head h1 {font-size:24px;}.fga-tabs {gap:4px;}}
 .film-guide-admin .fga-offer, .fga-detail .fga-offer { margin: 24px 0; padding: 20px; border: 1px solid hsl(var(--border)); border-radius: 12px; display: grid; gap: 12px; }
 .fga-check { display: flex !important; flex-direction: row !important; align-items: center; gap: 8px; }
+.film-guide-admin .fga-contacts { display: grid; gap: 8px; padding: 12px 0; }
+.film-guide-admin .fga-contacts > div { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.film-guide-admin .fga-contacts span { font-size: 12px; color: hsl(var(--muted-foreground)); }
+.film-guide-admin .admin-summary .plan-row { grid-template-columns: 104px 1fr auto; }

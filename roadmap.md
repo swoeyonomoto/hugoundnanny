@@ -1,4 +1,8 @@
-# Roadmap
+## Approved Film Guide rebuild (not published)
+- [x] Rebuild the eight-page bilingual guide from the supplied HTML: email confirmation before start, token-scoped recovery, blank plain links and no-write view links.
+- [x] Update only Film Guide admin: separate contacts, eight/eleven-step progress and funnels, old saved summaries, random link suffixes, four new moment clip rows.
+- [x] Deploy only film-guide-load/save, backward compatible with old payloads; new and legacy completion, stored discounts/currency, enabled/unexpired stored offers and once-only receipts verified with invented test records (removed afterwards). Inbox accepted test notifications; delivery to the owner's mailbox not verified.
+- [x] Add the exact EN/DE privacy paragraphs. 151 frontend tests and 28 server tests pass; type check/build OK; all pages checked in both languages at 390x664, 320x568, 900x640, 1280x600 and 1440x800, plus view mode, failed sending, selected video playback and sample admin. No real lead opened or edited.
 
 ## Unified admin
 - [x] Repair uploaded film-guide-save custom-token validation; deployed only that function, 10 server tests pass, real Joey + Seli browser flow saves and reloads furthest_step=5 / crew with EUR and 35% preserved. Authenticated admin view remains unverified as noted below.

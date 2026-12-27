@@ -1,47 +1,21 @@
 import { renderHook, waitFor, act, cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defaultSettings } from '@/lib/film-guide/settings';
-
-const mocks = vi.hoisted(() => ({ invoke: vi.fn(), navigate: vi.fn() }));
-vi.mock('react-router-dom', () => ({ useNavigate: () => mocks.navigate, useParams: () => ({ token: 'joey_+_seli_v01' }) }));
-vi.mock('@/integrations/supabase/client', () => ({ supabase: { functions: { invoke: mocks.invoke } } }));
-import { useGuideSession } from './use-film-guide';
-
-describe('Personal couple link loading', () => {
-  beforeEach(() => { vi.clearAllMocks(); localStorage.clear(); });
-  afterEach(cleanup);
-  it('does not redirect or create a duplicate guide when a custom link returns not found', async () => {
-    mocks.invoke.mockResolvedValue({ data: null, error: { context: { status: 404 } } });
-    const { result } = renderHook(() => useGuideSession(defaultSettings));
-    await waitFor(() => expect(result.current.ready).toBe(true));
-    expect(result.current.loadError).toBe(true);
-    expect(mocks.navigate).not.toHaveBeenCalled();
-    await act(async () => { expect(await result.current.finish()).toBe(false); });
-    expect(mocks.invoke.mock.calls.some(([name]) => name === 'film-guide-start')).toBe(false);
-  });
-  it('loads Joey + Seli with EUR first and their 35 percent discount', async () => {
-    mocks.invoke.mockResolvedValue({ data: { lead: { names: 'Joey + Seli', answers: { currency: 'EUR', discount: 35 }, last_step: 'intro', furthest_step: 0 } }, error: null });
-    const { result } = renderHook(() => useGuideSession(defaultSettings));
-    await waitFor(() => expect(result.current.ready).toBe(true));
-    expect(result.current.a.names).toBe('Joey + Seli');
-    expect(result.current.a.currency).toBe('EUR');
-    expect(result.current.a.discount).toBe(35);
-    expect(result.current.loadError).toBe(false);
-  });
-  it('finishes only after saved completion is acknowledged', async () => {
-    mocks.invoke.mockImplementation(async (name, options) => name === 'film-guide-load' ? {data:{lead:{names:'Joey + Seli',last_step:'plan',furthest_step:11}},error:null} : {data:options?.body?.complete ? {ok:true,completed:true} : {ok:true},error:null});
-    const {result}=renderHook(()=>useGuideSession(defaultSettings));
-    await waitFor(()=>expect(result.current.ready).toBe(true));
-    await act(async()=>{expect(await result.current.finish()).toBe(true);});
-    expect(result.current.sent).toBe(true);
-    expect(mocks.invoke).toHaveBeenCalledWith('film-guide-save',expect.objectContaining({body:expect.objectContaining({token:'joey_+_seli_v01',complete:true})}));
-    expect(mocks.invoke.mock.calls.some(([name])=>name==='film-guide-send')).toBe(false);
-  });
-  it('does not show receipt when saving completion fails', async () => {
-    mocks.invoke.mockImplementation(async (name, options) => name === 'film-guide-load' ? {data:{lead:{names:'Joey + Seli',last_step:'plan',furthest_step:11}},error:null} : options?.body?.complete ? {data:null,error:{message:'unavailable'}} : {data:{ok:true},error:null});
-    const {result}=renderHook(()=>useGuideSession(defaultSettings));
-    await waitFor(()=>expect(result.current.ready).toBe(true));
-    await act(async()=>{expect(await result.current.finish()).toBe(false);});
-    expect(result.current.sent).toBe(false);
-  });
+const mocks = vi.hoisted(()=>({invoke:vi.fn(),navigate:vi.fn(),token:undefined as string|undefined}));
+vi.mock('react-router-dom',()=>({useNavigate:()=>mocks.navigate,useParams:()=>({token:mocks.token})}));
+vi.mock('@/integrations/supabase/client',()=>({supabase:{functions:{invoke:mocks.invoke}}}));
+import { useGuideSession, OLD_TOKEN_KEY, OWN_PLAN_KEY } from './use-film-guide';
+const lead={names:'Mira + Jonas',answers:{guide_version:2,email:'mira@example.com',discount:35,currency:'EUR'},last_step:'intro',furthest_step:0};
+beforeEach(()=>{vi.clearAllMocks();localStorage.clear();mocks.token=undefined;window.history.replaceState({},'', '/film-guide');mocks.invoke.mockImplementation(async(name,opts)=>name==='film-guide-load'?{data:{lead},error:null}:{data:opts?.body?.complete?{completed:true}:opts?.body?.accept_offer?{accepted:true}:{ok:true},error:null});});
+afterEach(()=>{cleanup();vi.useRealTimers();});
+describe('Film Guide sessions never switch couples',()=>{
+  it('plain link is blank after a personal link, ignores old token and old draft',async()=>{mocks.token='mira_+_jonas_k7Rw2x';const {result,rerender}=renderHook(()=>useGuideSession(defaultSettings));await waitFor(()=>expect(result.current.ready).toBe(true));expect(result.current.a.names).toBe('Mira + Jonas');localStorage.setItem(OLD_TOKEN_KEY,'mira_+_jonas_k7Rw2x');localStorage.setItem('hn-film-guide-draft:new',JSON.stringify({patch:{names:'Someone'}}));mocks.token=undefined;rerender();await waitFor(()=>expect(result.current.a.names).toBe(''));expect(result.current.token).toBeNull();expect(localStorage.getItem(OLD_TOKEN_KEY)).toBeNull();expect(mocks.navigate).not.toHaveBeenCalled();});
+  it('shows an own-plan continue link but never loads it automatically',async()=>{localStorage.setItem(OWN_PLAN_KEY,'own_test_link');const {result}=renderHook(()=>useGuideSession(defaultSettings));await waitFor(()=>expect(result.current.ready).toBe(true));expect(result.current.ownPlan).toBe('own_test_link');expect(mocks.invoke).not.toHaveBeenCalled();});
+  it('typing does not create a couple; begin does',async()=>{mocks.invoke.mockImplementation(async(name)=>({data:name==='film-guide-start'?{token:'new_test_link'}:{ok:true},error:null}));const {result}=renderHook(()=>useGuideSession(defaultSettings));await waitFor(()=>expect(result.current.ready).toBe(true));act(()=>{result.current.setAnswers(a=>({...a,email:'mira@example.com'}));result.current.touch();});expect(mocks.invoke).not.toHaveBeenCalled();await act(async()=>{expect(await result.current.begin()).toBe(true);});expect(localStorage.getItem(OWN_PLAN_KEY)).toBe('new_test_link');});
+  it('opening personal links and offers alone never saves or remembers them',async()=>{mocks.token='mira_+_jonas_k7Rw2x';const {result}=renderHook(()=>useGuideSession(defaultSettings));await waitFor(()=>expect(result.current.ready).toBe(true));act(()=>result.current.showOffer(true));await act(async()=>{await new Promise(resolve=>setTimeout(resolve,900));});expect(mocks.invoke.mock.calls.filter(([name])=>name==='film-guide-save')).toHaveLength(0);expect(localStorage.getItem(OWN_PLAN_KEY)).toBeNull();});
+  it('view mode never saves, starts, completes, accepts or stores browser answers',async()=>{mocks.token='mira_+_jonas_k7Rw2x';window.history.replaceState({},'', '/film-guide/mira_+_jonas_k7Rw2x?view=1');const {result}=renderHook(()=>useGuideSession(defaultSettings));await waitFor(()=>expect(result.current.ready).toBe(true));expect(mocks.invoke).toHaveBeenCalledWith('film-guide-load',{body:{token:mocks.token,view:true}});act(()=>{result.current.touch();result.current.setStep(4);result.current.showOffer(true);});await act(async()=>{expect(await result.current.finish()).toBe('view');expect(await result.current.acceptOffer()).toBe('view');});expect(mocks.invoke.mock.calls.some(([n])=>n==='film-guide-save'||n==='film-guide-start')).toBe(false);expect(localStorage.length).toBe(0);});
+  it('old chapter positions reopen at intro and opening does not save',async()=>{mocks.token='mira_+_jonas_k7Rw2x';mocks.invoke.mockResolvedValue({data:{lead:{...lead,answers:{days:'two',crew:'one'},last_step:'days',furthest_step:5}},error:null});const {result}=renderHook(()=>useGuideSession(defaultSettings));await waitFor(()=>expect(result.current.ready).toBe(true));expect(result.current.step).toBe(0);expect(result.current.a.days).toBe('two');expect(mocks.invoke.mock.calls.every(([n])=>n==='film-guide-load')).toBe(true);});
+  it('failed personal links stay errors, never blank replacement guides',async()=>{mocks.token='mira_+_jonas_k7Rw2x';mocks.invoke.mockResolvedValue({data:null,error:{context:{status:404}}});const {result}=renderHook(()=>useGuideSession(defaultSettings));await waitFor(()=>expect(result.current.ready).toBe(true));expect(result.current.loadError).toBe(true);expect(mocks.navigate).not.toHaveBeenCalled();});
+  it('sent page follows a confirmed completion only',async()=>{mocks.token='mira_+_jonas_k7Rw2x';const {result}=renderHook(()=>useGuideSession(defaultSettings));await waitFor(()=>expect(result.current.ready).toBe(true));await act(async()=>expect(await result.current.finish()).toBe(true));expect(result.current.sent).toBe(true);});
+  it('failed completion keeps all answers and never claims sent',async()=>{mocks.token='mira_+_jonas_k7Rw2x';mocks.invoke.mockImplementation(async(name,opts)=>name==='film-guide-load'?{data:{lead},error:null}:opts.body.complete?{data:null,error:{message:'offline'}}:{data:{ok:true},error:null});const {result}=renderHook(()=>useGuideSession(defaultSettings));await waitFor(()=>expect(result.current.ready).toBe(true));await act(async()=>expect(await result.current.finish()).toBe(false));expect(result.current.sent).toBe(false);expect(result.current.a.email).toBe('mira@example.com');});
 });

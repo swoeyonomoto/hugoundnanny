@@ -1,0 +1,6 @@
+import { expect,it } from 'vitest';
+import { initialAnswers } from './logic';
+import { pageClip } from './clips';
+it('look is a still until selected, and only selected clip plays',()=>{const clips={'style.mix':{key:'style.mix',video_path:'https://example.com/mix.mp4',start_s:2,end_s:5},'style.natural':{key:'style.natural',video_path:'https://example.com/natural.mp4',start_s:0,end_s:3}};expect(pageClip('style',initialAnswers,clips,'https://example.com/reel.mp4')?.hold).toBe(true);expect(pageClip('style',{...initialAnswers,style:'natural'},clips,'https://example.com/reel.mp4', ['style','mix'])).toMatchObject({src:'https://example.com/natural.mp4',hold:false});});
+it('new moment keys use the supplied fallback segments',()=>{for(const [id,start,end] of [['both',17,19.5],['story',35.5,40],['details',41.5,44],['around',9,12.5]] as const)expect(pageClip('moments',{...initialAnswers,moments:[id]}, {}, 'https://example.com/reel.mp4')).toMatchObject({start,end});});
+it('last selected moment wins and deselected video cannot play',()=>{const a={...initialAnswers,moments:['story','around']};expect(pageClip('moments',a,{},'reel',['moments','story'])?.start).toBe(35.5);expect(pageClip('moments',{...a,moments:['around']},{},'reel',['moments','story'])?.start).toBe(9);});

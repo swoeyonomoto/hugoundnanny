@@ -195,7 +195,7 @@ export default function FilmGuide() {
         </div>
         {chapter.panel && <div className="panel" key={`panel-${id}`}><div className="panel-in">
           {id === 'rec' ? <RecPanel ctx={ctx} onChoose={(days, crew) => update(current => chooseCoverage(current, days, crew))} onHours={dir => update(current => stepExtraHours(current, dir))} onNote={value => onText('daysNote', value)} />
-            : id === 'plan' ? <PlanPanel ctx={ctx} note={hkdNote} /> : <SentPanel lang={lang} />}
+            : id === 'plan' ? <><PlanPanel ctx={ctx} note={hkdNote} />{showPrices && <CurrencySwitch currency={currency} onChange={setCurrency} lang={lang} />}</> : <SentPanel lang={lang} />}
         </div></div>}
         {shown && <FilmGuidePlayer key="player" active={showVideo} src={shown.src} start={shown.start} end={shown.end} hold={Boolean(clip?.hold)} holdLabel={t('Choose one to watch it', 'Wählt eins aus und seht es euch an')}
           caption={clip?.option ? tr(findOpt(clip.option[0], clip.option[1])?.t, lang) : ''} whole={big} lang={lang} />}

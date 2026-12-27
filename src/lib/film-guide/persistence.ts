@@ -73,7 +73,7 @@ function migrate(old: Record<string, unknown>, lead: LeadLike): GuideAnswers {
     email: mail ? contact : '', wa1: mail ? '' : contact, wa2: '',
   });
   // Days and crew the couple picked themselves stay their own choice; untouched defaults follow the new recommendation.
-  const chosen = old.start === 'recommended' || old.start === 'light' || Number(lead.furthest_step) >= 4;
+  const chosen = ['one', 'two', 'three'].includes(String(old.days)) || ['one', 'two'].includes(String(old.crew));
   const coverage = chosen ? { custom: true } : { custom: false, ...recommend(next) };
   const merged = { ...next, ...coverage };
   if (merged.photoDays >= dayCount(merged.days)) merged.photoDays = 0;

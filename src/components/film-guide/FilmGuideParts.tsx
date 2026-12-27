@@ -152,7 +152,7 @@ export function AboutForm({ ctx, state, onVia }: { ctx: Ctx; state: FieldState; 
     : { names: 'Your names *', date: 'Wedding date *', place: 'Venue / location', guests: 'Guests', mail: 'Email', both: 'Both', reach: 'How do we reach you?', story: 'Your story (optional)' };
   const input = (key: ContactKey) => <div key={key} className={`field${key === 'email' ? ' wide' : ''}${state.errors[key] ? ' err' : ''}${state.marked.includes(key) ? ' mark' : ''}`}><label htmlFor={`fg-${key}`}><span>{labels[key]}</span> *</label>
     <input id={`fg-${key}`} value={a[key]} type={key === 'email' ? 'email' : 'tel'} placeholder={key === 'email' ? 'mira@example.com' : '+49 170 1234567'} autoComplete="off" onChange={e => state.onText(key, e.target.value)} /><span className="msg" role="alert">{state.errors[key]}</span></div>;
-  return <div className="fields" id="contact">
+  return <div className="fields" id="fg-contact">
     <div className={`field${state.errors.names ? ' err' : ''}`}><label htmlFor="fg-names">{T.names}</label><input id="fg-names" value={a.names} placeholder="Mira + Jonas" autoComplete="off" onChange={e => state.onText('names', e.target.value)} /></div>
     <div className="two">
       <div className={`field${state.errors.date ? ' err' : ''}`}><label htmlFor="fg-date">{T.date}</label><input id="fg-date" type="date" value={a.date} onChange={e => state.onText('date', e.target.value)} /></div>

@@ -1,6 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { z } from 'npm:zod@3';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
-import { PUBLIC_FIELDS, validToken } from './handler.ts';
+import { PUBLIC_FIELDS, publicOffer, shouldMarkOpened, validToken } from './handler.ts';
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
@@ -25,19 +26,20 @@ Deno.serve(async (req) => {
     const bytes = new Uint8Array(size);
     let offset = 0;
     for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
-    const body = JSON.parse(new TextDecoder().decode(bytes));
-    const token = body?.token;
+    const parsed = z.object({ token: z.string(), view: z.boolean().optional() }).safeParse(JSON.parse(new TextDecoder().decode(bytes)));
+    if (!parsed.success) return json({ error: 'Please check your request.', fields: parsed.error.flatten().fieldErrors }, 400);
+    const body = parsed.data, token = body.token;
     if (!validToken(token)) return json({ error: 'not found' }, 404);
     const url = Deno.env.get('SUPABASE_URL');
     const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
     if (!url || !key) throw new Error('Missing server configuration');
     const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data, error } = await client.from('film_guide_leads').select(`${PUBLIC_FIELDS}, opened_at`).eq('token', token).maybeSingle();
+    const { data, error } = await client.from('film_guide_leads').select(`${PUBLIC_FIELDS}, opened_at, custom_offer`).eq('token', token).maybeSingle();
     if (error) throw error;
     if (!data) return json({ error: 'not found' }, 404);
-    if (!data.opened_at) await client.from('film_guide_leads').update({ opened_at: new Date().toISOString() }).eq('token', token);
-    const { opened_at: _opened, ...lead } = data;
-    return json({ lead });
+    if (shouldMarkOpened(body.view === true, data.opened_at)) await client.from('film_guide_leads').update({ opened_at: new Date().toISOString() }).eq('token', token);
+    const { opened_at: _opened, custom_offer, ...lead } = data;
+    return json({ lead: { ...lead, custom_offer: publicOffer(custom_offer) } });
   } catch {
     console.error('[film-guide-load] could not load');
     return json({ error: 'could not load' }, 400);
