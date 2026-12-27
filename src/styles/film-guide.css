@@ -577,7 +577,9 @@ html.fg-lock, html.fg-lock body { overflow: hidden; overscroll-behavior: none; }
 /* A loaded, paused frame is the still on the look page; no separate, missing thumbnail file is needed. */
 .film-guide-page .player .vid { position: relative; }
 .film-guide-page .player .keep { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.film-guide-page .player .still { z-index: 1; transition: opacity .35s; }
+.film-guide-page .player .vid video { position: relative; z-index: 1; }
+.film-guide-page .player .keep[hidden] { display: none; }
+.film-guide-page .player .still { z-index: 2; transition: opacity .35s; }
 .film-guide-page .player .still.gone { opacity: 0; pointer-events: none; }
 
 /* Revised approved extras page: the three counters share one row. */

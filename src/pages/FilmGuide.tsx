@@ -73,9 +73,9 @@ export default function FilmGuide() {
   const showVideo = Boolean(clip) && (wide || !clip?.desk);
   const lastClip = useRef(clip); if (clip) lastClip.current = clip;
   const shown = clip ?? lastClip.current;
-  // Dropbox needs a moment to start: the three look films get ready in the background, on the look page only.
+  // Prepare looks on You and Look, sequentially; a selected film gets the whole connection.
   const films = useMemo(() => lookFilms(clips), [clips]);
-  const preloaded = useLookFilms(ready && !loadError && !offerView && id === 'style', films);
+  const look = useLookFilms(ready && !loadError && !offerView && (id === 'you' || id === 'style'), films, id === 'style' && !clip?.hold ? clip?.src : '');
 
   /* ── no page may scroll ── */
   const big = Boolean(clip?.big);
@@ -204,7 +204,7 @@ export default function FilmGuide() {
         </div></div>}
         {shown && <FilmGuidePlayer key="player" active={showVideo} src={shown.src} start={shown.start} end={shown.end} hold={Boolean(clip?.hold)} holdLabel={t('Choose one to watch it', 'Wählt eins aus und seht es euch an')}
           caption={clip?.option ? tr(findOpt(clip.option[0], clip.option[1])?.t, lang) : ''} whole={big} lang={lang}
-          page={id} still={id === 'style' ? lookStart.url : undefined} preloaded={preloaded[shown.src]} fallback={shown.fallback} silent={Boolean(clip?.silent)} />}
+          page={id} still={id === 'style' ? lookStart.url : undefined} preloaded={look.ready[shown.src]} waiting={id === 'style' && look.waiting} onPlaying={look.onPlaying} fallback={shown.fallback} silent={Boolean(clip?.silent)} />}
       </section></main>
       <Breakdown ctx={ctx} open={breakdown && showEstimate} currency={currency} onCurrency={setCurrency} note={hkdNote} />
       <nav className="dock"><div className="dock-inner">

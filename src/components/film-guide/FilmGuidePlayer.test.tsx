@@ -56,7 +56,7 @@ it('look films are prepared only on the look page and never when the browser sav
   const hook = renderHook(({ on }) => useLookFilms(on, urls), { initialProps: { on: false } });
   expect(fetcher).not.toHaveBeenCalled();
   hook.rerender({ on: true });
-  await waitFor(() => expect(Object.keys(hook.result.current)).toHaveLength(3));
+  await waitFor(() => expect(Object.keys(hook.result.current.ready)).toHaveLength(3));
   expect(fetcher).toHaveBeenCalledTimes(3);
   hook.rerender({ on: false }); hook.rerender({ on: true });
   await act(async () => {});
@@ -66,6 +66,77 @@ it('look films are prepared only on the look page and never when the browser sav
   const saver = renderHook(() => useLookFilms(true, urls));
   await act(async () => {});
   expect(fetcher).toHaveBeenCalledTimes(3);
-  expect(saver.result.current).toEqual({});
+  expect(saver.result.current.ready).toEqual({});
   Object.defineProperty(navigator, 'connection', { configurable: true, value: undefined });
+});
+
+it('a pending chosen download never starts a second media download', () => {
+  const view = render(<FilmGuidePlayer {...base} src={film('natural')} hold={false} waiting />);
+  expect(video().getAttribute('src')).toBeNull();
+  expect(play).not.toHaveBeenCalled();
+  view.rerender(<FilmGuidePlayer {...base} src={film('natural')} hold={false} preloaded="blob:natural" />);
+  expect(video().getAttribute('src')).toBe('blob:natural');
+});
+it('hides the previous picture after the new film plays and finishes fading in', () => {
+  vi.useFakeTimers();
+  const draw = vi.fn();
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage: draw } as unknown as CanvasRenderingContext2D);
+  const view = render(<FilmGuidePlayer {...base} src={film('natural')} hold={false} />);
+  Object.defineProperty(video(), 'readyState', { configurable: true, value: 4 });
+  Object.defineProperty(video(), 'videoWidth', { configurable: true, value: 900 });
+  Object.defineProperty(video(), 'videoHeight', { configurable: true, value: 600 });
+  fireEvent.playing(video());
+  view.rerender(<FilmGuidePlayer {...base} src={film('composed')} hold={false} />);
+  expect(draw).toHaveBeenCalled();
+  expect(screen.getByTestId('fg-keep')).not.toHaveAttribute('hidden');
+  fireEvent.playing(video());
+  act(() => vi.advanceTimersByTime(499));
+  expect(screen.getByTestId('fg-keep')).not.toHaveAttribute('hidden');
+  act(() => vi.advanceTimersByTime(1));
+  expect(screen.getByTestId('fg-keep')).toHaveAttribute('hidden');
+  vi.useRealTimers(); vi.restoreAllMocks();
+});
+it('preloads sequentially, interrupts other films for a choice, and resumes only after it plays', async () => {
+  const requests: { url: string; signal: AbortSignal; resolve: (r: Response) => void }[] = [];
+  vi.stubGlobal('fetch', vi.fn((url: string, opts: { signal: AbortSignal }) => new Promise<Response>(resolve => requests.push({url, signal: opts.signal, resolve}))));
+  Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: vi.fn(() => 'blob:ready') });
+  Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() });
+  const urls = [film('natural'), film('composed'), film('mix')];
+  const hook = renderHook(({chosen, active}) => useLookFilms(active, urls, chosen), { initialProps: { chosen: '', active: true } });
+  expect(requests.map(r => r.url)).toEqual([urls[0]]);
+  hook.rerender({chosen: urls[1], active: true});
+  expect(requests[0].signal.aborted).toBe(true);
+  expect(requests.map(r => r.url)).toEqual([urls[0], urls[1]]);
+  expect(hook.result.current.waiting).toBe(true);
+  await act(async () => requests[1].resolve(new Response(new Blob(['film']))));
+  expect(hook.result.current.ready[urls[1]]).toBe('blob:ready');
+  expect(requests).toHaveLength(2);
+  act(() => hook.result.current.onPlaying(urls[1]));
+  expect(requests).toHaveLength(3);
+  expect(requests[2].url).toBe(urls[0]);
+  hook.rerender({ chosen: urls[0], active: true }); // keep this in-flight download, no duplicate
+  expect(requests).toHaveLength(3);
+  expect(requests[2].signal.aborted).toBe(false);
+  hook.rerender({ chosen: urls[2], active: true });
+  expect(requests[2].signal.aborted).toBe(true);
+  expect(requests[3].url).toBe(urls[2]);
+  hook.rerender({ chosen: '', active: false });
+  expect(requests[3].signal.aborted).toBe(true);
+});
+it('reselecting an already played film pauses preloads until that selection plays again', async () => {
+  const requests: { url: string; signal: AbortSignal; resolve: (r: Response) => void }[] = [];
+  vi.stubGlobal('fetch', vi.fn((url: string, opts: { signal: AbortSignal }) => new Promise<Response>(resolve => requests.push({ url, signal: opts.signal, resolve }))));
+  Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: vi.fn(() => 'blob:ready') });
+  const urls = [film('natural'), film('composed'), film('mix')];
+  const hook = renderHook(({chosen}) => useLookFilms(true, urls, chosen), { initialProps: { chosen: urls[0] } });
+  await act(async () => requests[0].resolve(new Response(new Blob(['film']))));
+  act(() => hook.result.current.onPlaying(urls[0]));
+  expect(requests[1].url).toBe(urls[1]);
+  hook.rerender({ chosen: urls[2] });
+  expect(requests[1].signal.aborted).toBe(true);
+  hook.rerender({ chosen: urls[0] });
+  expect(requests[2].signal.aborted).toBe(true);
+  expect(requests).toHaveLength(3);
+  act(() => hook.result.current.onPlaying(urls[0]));
+  expect(requests[3].url).toBe(urls[1]);
 });

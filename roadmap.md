@@ -103,3 +103,8 @@
 - [x] Look page plays the three stored look films (own reel segment as fallback), new still, background preparation, no sound button; clips tab lists them first and converts Dropbox share links.
 - [x] Offers can be accepted after a plan was sent; accepted only when recorded as an offer, one notification. Deployed film-guide-load and film-guide-save; checked live with invented couples, removed afterwards.
 - [x] Smallest-phone plan page: amounts on one line, label spacing, fits at 320x568 in EN/DE. Not published. Real iPhone playback unverified.
+
+## Film Guide visible look switching (not published)
+- [x] Put the moving film above the kept picture and remove the kept picture after fade-in.
+- [x] Sequential preloading on You/Look, chosen-film priority without a duplicate video download; save-data bypass retained.
+- [x] Real Dropbox films: screenshots one second apart show the selected film moving for all three choices, back to first, and fast switching on desktop/390px phone with cold cache; no duplicate media-element downloads. 184 app tests, 37 server tests and type check pass. Nothing deployed, published, or changed in the database/security findings.
