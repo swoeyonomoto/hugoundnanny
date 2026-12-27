@@ -6,4 +6,6 @@ export function publicOffer(value: unknown) {
   const allowed = ['enabled','title','intro','hours','crew','includes','price','currency','discount_pct','valid_until','allow_full_guide'];
   return Object.fromEntries(Object.entries(value).filter(([key]) => allowed.includes(key)));
 }
+/** An offer counts as accepted only through its own acceptance, never because a plan was sent before. */
+export const offerAccepted = (lead: { sent_at?: unknown; sent_via?: unknown }) => Boolean(lead.sent_at) && lead.sent_via === 'offer';
 export const shouldMarkOpened = (view: boolean, opened: unknown) => !view && !opened;

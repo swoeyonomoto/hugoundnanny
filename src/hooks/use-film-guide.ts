@@ -40,6 +40,8 @@ export function useGuideSession(settings: typeof defaultSettings) {
   const [token,setToken] = useState<string|null>(null);
   const [revision,bump] = useState(0);
   const [offer,setOffer] = useState<CustomOffer|null>(null);
+  // An offer counts as accepted only when the server says so; a plan sent earlier is not an acceptance.
+  const [offerAccepted,setOfferAccepted] = useState(false);
   const [ownPlan,setOwnPlan] = useState<string|null>(null);
   // Contact details the couple already confirmed in the "no typo?" pop-up, or that were saved before.
   const confirmed = useRef<Confirmed>({});
@@ -79,7 +81,7 @@ export function useGuideSession(settings: typeof defaultSettings) {
     if (!routeToken) {
       // The plain link always opens a blank guide and never jumps to a couple by itself.
       tokenRef.current=null; setToken(null); active.current=false; furthest.current=0; times.current={}; confirmed.current={};
-      setAnswers({...initialAnswers}); setStep(0); setSent(false); setOffer(null); setLoadError(false);
+      setAnswers({...initialAnswers}); setStep(0); setSent(false); setOffer(null); setOfferAccepted(false); setLoadError(false);
       setOwnPlan(store.get(OWN_PLAN_KEY)); setReady(true);
       return;
     }
@@ -99,7 +101,7 @@ export function useGuideSession(settings: typeof defaultSettings) {
       setAnswers(answers);
       // Positions of the earlier eleven-chapter guide do not exist any more: those couples start again at the first page.
       setStep(lead.sent_at ? chapterIds.indexOf('sent') : fresh ? Math.max(0,Math.min(planStep,chapterIds.indexOf(p.last_step))) : 0);
-      setSent(Boolean(lead.sent_at)); setOffer(parseOffer(lead.custom_offer));
+      setSent(Boolean(lead.sent_at)); setOffer(parseOffer(lead.custom_offer)); setOfferAccepted(lead.offer_accepted === true);
       if (!new URLSearchParams(location.search).has('lang')) setLang(p.lang === 'de' ? 'de' : 'en');
       furthest.current=fresh ? Math.min(LAST_NUMBER,Math.max(Number(p.furthest_step) || 0,isV2(lead.answers) ? Number(lead.furthest_step) || 0 : 0)) : 0;
       times.current=fresh && p.step_times && typeof p.step_times === 'object' ? {...p.step_times} : {};
@@ -159,11 +161,13 @@ export function useGuideSession(settings: typeof defaultSettings) {
   const showOffer=(on:boolean)=>{offerMode.current=on;};
   const acceptOffer=async():Promise<true|string>=>{
     if (viewOnly) return 'view';
-    active.current=true;const t=tokenRef.current;if(!t)return 'missing';await save();const c=latest.current.a;
+    active.current=true;const t=tokenRef.current;if(!t)return 'missing';
+    // A plan that was already sent stays exactly as it was received; only the acceptance is added.
+    if(!sent) await save();const c=latest.current.a;
     const {data,error}=await supabase.functions.invoke('film-guide-save',{body:{token:t,patch:{names:c.names,contact:contactValue(c),contact_via:c.contactVia},accept_offer:true}});
-    if(!error && data?.accepted===true){setSent(true);return true;}
+    if(!error && data?.accepted===true){setSent(true);setOfferAccepted(true);return true;}
     let code=typeof data?.code==='string'?data.code:typeof data?.error==='string'?data.error:'';
     if(!code && error && 'context' in error){try{const body=await (error.context as Response).json();code=typeof body?.code==='string'?body.code:typeof body?.error==='string'?body.error:'';}catch{/* no body */}}
     return code || 'error';};
-  return {offer,showOffer,acceptOffer,a,setAnswers,lang,setLang,step,setStep:go,sent,ready,loadError,token,touch,begin,finish,viewOnly,ownPlan,confirmed};
+  return {offer,offerAccepted,showOffer,acceptOffer,a,setAnswers,lang,setLang,step,setStep:go,sent,ready,loadError,token,touch,begin,finish,viewOnly,ownPlan,confirmed};
 }

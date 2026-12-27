@@ -29,6 +29,6 @@ export function fitScreen(root: HTMLElement, big: boolean) {
   if (room() < 0 && big && pl) pl.style.height = `${Math.max(80, Math.min(pl.offsetHeight, 100))}px`;
   if (room() < 0 && !big) sec.classList.add('novid');
   if (room() < 0) sec.classList.add('tight');
-  for (let z = 0.97; room() < 0 && z >= 0.72; z -= 0.03) (sec.style as Zoomable).zoom = String(z);
+  for (let z = 0.97; room() < 0 && z >= 0.66; z -= 0.03) (sec.style as Zoomable).zoom = String(z);
   if (big && pl && pl.offsetHeight && !(sec.style as Zoomable).zoom) { const h = pl.offsetHeight; pl.style.height = `${Math.max(h, Math.min(innerWidth / 1.5, h + room()))}px`; }
 }

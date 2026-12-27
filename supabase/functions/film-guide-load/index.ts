@@ -1,7 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
-import { PUBLIC_FIELDS, publicOffer, shouldMarkOpened, validToken } from './handler.ts';
+import { PUBLIC_FIELDS, offerAccepted, publicOffer, shouldMarkOpened, validToken } from './handler.ts';
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
@@ -34,12 +34,12 @@ Deno.serve(async (req) => {
     const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
     if (!url || !key) throw new Error('Missing server configuration');
     const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data, error } = await client.from('film_guide_leads').select(`${PUBLIC_FIELDS}, opened_at, custom_offer`).eq('token', token).maybeSingle();
+    const { data, error } = await client.from('film_guide_leads').select(`${PUBLIC_FIELDS}, opened_at, custom_offer, sent_via`).eq('token', token).maybeSingle();
     if (error) throw error;
     if (!data) return json({ error: 'not found' }, 404);
     if (shouldMarkOpened(body.view === true, data.opened_at)) await client.from('film_guide_leads').update({ opened_at: new Date().toISOString() }).eq('token', token);
-    const { opened_at: _opened, custom_offer, ...lead } = data;
-    return json({ lead: { ...lead, custom_offer: publicOffer(custom_offer) } });
+    const { opened_at: _opened, custom_offer, sent_via, ...lead } = data;
+    return json({ lead: { ...lead, custom_offer: publicOffer(custom_offer), offer_accepted: offerAccepted({ sent_at: lead.sent_at, sent_via }) } });
   } catch {
     console.error('[film-guide-load] could not load');
     return json({ error: 'could not load' }, 400);

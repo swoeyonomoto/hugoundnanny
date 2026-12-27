@@ -15,3 +15,15 @@ describe('Film Guide version and recovery',()=>{
   it('suggested names end in 6 random characters, never v01',()=>{expect(suggestLeadSlug('Mira + Jonas')).toMatch(/^mira_\+_jonas_[A-Za-z2-9]{6}$/);});
   it('stored settings fill defaults and drive prices',()=>expect(mergeSettings({prices:{photographer:{day:2700}}}).prices.photographer.day).toBe(2700));
 });
+
+import { clipVideoPath, sortClips, clipTitleKey } from './persistence';
+it('a pasted Dropbox share link is saved in its direct form, other addresses stay',()=>{
+  expect(clipVideoPath('https://www.dropbox.com/scl/fi/abc123/look.mp4?rlkey=k1&st=x&dl=0')).toBe('https://dl.dropboxusercontent.com/scl/fi/abc123/look.mp4?rlkey=k1&st=x');
+  expect(clipVideoPath(' https://example.com/film.mp4 ')).toBe('https://example.com/film.mp4');
+  expect(clipVideoPath('https://dl.dropboxusercontent.com/scl/fi/abc123/look.mp4?rlkey=k1')).toBe('https://dl.dropboxusercontent.com/scl/fi/abc123/look.mp4?rlkey=k1');
+  expect(clipVideoPath('client-applications/clips/extras.vhs.mp4')).toBe('client-applications/clips/extras.vhs.mp4');
+});
+it('the clips tab lists the three look films first, titled like their options',()=>{
+  expect(sortClips([{key:'chapter.how'},{key:'look.mix'},{key:'extras.vhs'},{key:'look.natural'},{key:'look.composed'}]).map(c=>c.key)).toEqual(['look.natural','look.composed','look.mix','chapter.how','extras.vhs']);
+  expect(clipTitleKey('look.mix')).toEqual(['style','mix']);expect(clipTitleKey('extras.vhs')).toEqual(['extras','vhs']);
+});

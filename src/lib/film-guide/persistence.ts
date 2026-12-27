@@ -1,3 +1,4 @@
+import { dropboxFrameUrl } from '@/lib/gallery-media';
 import { EXTRAS, LAST_NUMBER, MOMENTS, chapterIds, chapterNumber, contactValue, dayCount, estimate, initialAnswers, normalize, packageFor, planStep, recommend, type GuideAnswers, type Language } from './logic';
 import { defaultSettings, type GuideSettings } from './settings';
 export const leadStatuses = ['new','in progress','sent','contacted','call booked','booked','lost'] as const;
@@ -114,3 +115,14 @@ export function mergeSettings(value: unknown): GuideSettings {
   };
   return merge(defaultSettings,value) as GuideSettings;
 }
+
+/** A pasted Dropbox share link becomes the direct file address the guide can play; anything else stays as typed. */
+export function clipVideoPath(value: string) { return dropboxFrameUrl(value) ?? value.trim(); }
+const LOOKS = ['look.natural', 'look.composed', 'look.mix'];
+/** Clips tab order: the three look films first, in the order of the options. */
+export function sortClips<T extends { key: string }>(clips: T[]): T[] {
+  const rank = (key: string) => (LOOKS.includes(key) ? LOOKS.indexOf(key) : LOOKS.length);
+  return [...clips].sort((a, b) => rank(a.key) - rank(b.key));
+}
+/** The look films are titled with their option names. */
+export const clipTitleKey = (key: string): [string, string] => { const [group, id] = key.split('.'); return [group === 'look' ? 'style' : group, id]; };

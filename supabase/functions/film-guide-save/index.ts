@@ -2,7 +2,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
 import { buildUpdate, isRecord } from './handler.ts';
-import { checkOffer, completionUpdate, notifyCompletion, readyToFinish } from './completion.ts';
+import { checkOffer, completionUpdate, finalizing as needsReceipt, notifyCompletion, offerAccepted, readyToFinish } from './completion.ts';
 import { serverEstimate } from './pricing.ts';
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 const Body = z.object({ token: z.string().regex(/^[A-Za-z0-9+_-]{8,64}$/), patch: z.record(z.unknown()), complete: z.boolean().optional(), accept_offer: z.boolean().optional() });
@@ -26,20 +26,21 @@ Deno.serve(async req => {
       const { data: lead, error: lookupError } = await client.from('film_guide_leads').select(FIELDS).eq('token', token).maybeSingle();
       if (lookupError) throw lookupError;
       if (!lead) return json({ error: 'not found' }, 404);
-      if (accept_offer && lead.sent_at && lead.sent_via === 'offer') return json({ ok: true, accepted: true });
-      if (complete && lead.sent_at) return json({ ok: true, completed: true });
+      if (accept_offer && offerAccepted(lead)) return json({ ok: true, accepted: true });
+      if (complete && !accept_offer && lead.sent_at) return json({ ok: true, completed: true });
       const update = buildUpdate(patch, lead);
       if (isRecord(update.answers)) update.estimate_eur = serverEstimate(update.answers, settings?.data);
       const prospective = { ...lead, ...update } as typeof lead;
       const checked = accept_offer ? checkOffer(prospective) : null;
       if (checked && 'code' in checked) return json(checked, 400);
       if (complete && !readyToFinish(prospective)) return json({ error: 'Please complete your details and reach the final chapter first.' }, 400);
-      const finalizing = (accept_offer || complete) && !lead.sent_at;
+      const finalizing = needsReceipt(lead, complete === true, accept_offer === true);
       if (finalizing) Object.assign(update, completionUpdate(lead, new Date().toISOString()), ...(accept_offer ? [{ sent_via: 'offer' }] : []));
       // One conditional write records answers and receipt together. Only its winner may send the notification.
       let query = client.from('film_guide_leads').update(update).eq('token', token).eq('answers', JSON.stringify(lead.answers ?? {}));
-      if (finalizing) query = query.is('sent_at', null);
-      if (accept_offer) query = query.eq('custom_offer', JSON.stringify(lead.custom_offer));
+      // The receipt state must still be the one just read, so of two clicks at the same moment only one write succeeds.
+      if (finalizing) query = lead.sent_at ? query.eq('sent_at', lead.sent_at) : query.is('sent_at', null);
+      if (accept_offer) query = query.eq('custom_offer', JSON.stringify(lead.custom_offer)).or('sent_via.is.null,sent_via.neq.offer');
       const { data: saved, error } = await query.select(FIELDS).maybeSingle();
       if (error) throw error;
       if (!saved) continue;

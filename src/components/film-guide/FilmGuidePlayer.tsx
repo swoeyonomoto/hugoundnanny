@@ -1,38 +1,69 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import reel from '@/assets/film-guide-reel.mp4.asset.json';
-import poster from '@/assets/film-guide-poster.jpg.asset.json';
 import type { Language } from '@/lib/film-guide/logic';
+import type { Segment } from '@/lib/film-guide/clips';
 
 interface Props {
   /** False on pages without a video: the element stays mounted, hidden and paused. */
   active: boolean; src: string; start: number; end: number | null;
   /** Nothing chosen yet: a still picture with a short note, no video. */
   hold: boolean; holdLabel: string; caption: string; whole: boolean; lang: Language;
+  /** The page the video is on. */
+  page: string;
+  /** Still picture of a page that waits for a choice. It stays until the chosen film really plays. */
+  still?: string;
+  /** The same film, already loaded in the background. */
+  preloaded?: string;
+  /** What plays instead when the film cannot be loaded: the option's own piece of the bundled reel. */
+  fallback?: Segment | null;
+  /** Films without sound get no sound button. */
+  silent?: boolean;
 }
 
 /**
  * The guide's one video element. It stays mounted from page to page, so a page that uses the same file only seeks
  * and never loads it again. A segment (start/end in seconds) loops; the slider scrubs inside it.
  */
-export default function FilmGuidePlayer({ active, src, start, end, hold, holdLabel, caption, whole, lang }: Props) {
+export default function FilmGuidePlayer({ active, src, start, end, hold, holdLabel, caption, whole, lang, page, still, preloaded, fallback, silent }: Props) {
   const video = useRef<HTMLVideoElement>(null), box = useRef<HTMLDivElement>(null), bar = useRef<HTMLInputElement>(null);
-  const [muted, setMuted] = useState(true), [ready, setReady] = useState(false), [swap, setSwap] = useState(false), [failed, setFailed] = useState('');
-  const url = failed === src ? reel.url : src;
-  const seg = useRef({ start, end }), visible = useRef(true), scrubbing = useRef(false);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [muted, setMuted] = useState(true), [ready, setReady] = useState(false), [swap, setSwap] = useState(false), [fail, setFail] = useState({ src: '', n: 0 });
+  // Per page: whether a chosen film has really played, and whether its last picture is kept under the next one.
+  const [seen, setSeen] = useState({ page: '', played: false, frame: false });
+  const played = seen.page === page && seen.played, frame = seen.page === page && seen.frame;
+  const playedRef = useRef(false); playedRef.current = played && ready;
+  // What to try, in order: the film loaded in the background, the film itself, then the bundled reel.
+  const first = useMemo(() => preloaded || src, [src]); // eslint-disable-line react-hooks/exhaustive-deps
+  const list = useMemo(() => {
+    const all = [{ src: first, start, end }, { src, start, end }, fallback ?? { src: reel.url, start, end }];
+    return all.filter((item, i) => item.src && all.findIndex(other => other.src === item.src) === i);
+  }, [first, src, start, end, fallback?.src, fallback?.start, fallback?.end]); // eslint-disable-line react-hooks/exhaustive-deps
+  const tries = fail.src === src ? Math.min(fail.n, list.length - 1) : 0;
+  const current = list[tries] ?? { src: reel.url, start, end };
+  const url = current.src;
+  const seg = useRef({ start: current.start, end: current.end }), visible = useRef(true), scrubbing = useRef(false);
   const wanted = useRef(false); wanted.current = active && !hold;
   const range = () => { const v = video.current; return [seg.current.start, seg.current.end || v?.duration || 0]; };
   const play = () => { const v = video.current; if (v && wanted.current && visible.current && !document.hidden) void v.play().catch(() => {}); };
   const seek = (time: number) => { try { if (video.current) video.current.currentTime = time; } catch { /* not seekable yet */ } };
 
   useEffect(() => {
-    const v = video.current; if (!v || !active) return;
-    seg.current = { start, end };
-    if (v.dataset.url !== url) { v.dataset.url = url; setReady(false); setSwap(false); v.src = url; return; }
+    // Nothing is loaded or played before a choice.
+    const v = video.current; if (!v || !active || hold) return;
+    seg.current = { start: current.start, end: current.end };
+    if (v.dataset.url !== url) {
+      // Keep the picture of the film that played until the next one really plays, never an empty box.
+      const c = canvas.current;
+      if (still && c && playedRef.current && v.videoWidth) {
+        try { c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d')?.drawImage(v, 0, 0); setSeen(old => ({ ...old, page, frame: true })); } catch { /* keep the still instead */ }
+      }
+      v.dataset.url = url; setReady(false); setSwap(false); v.src = url; return;
+    }
     // Same file: only seek. A quick second choice cancels the first, so only the last chosen clip ever plays.
     setSwap(true);
-    const timer = setTimeout(() => { seek(start); setSwap(false); play(); }, 180);
+    const timer = setTimeout(() => { seek(current.start); setSwap(false); play(); }, 180);
     return () => clearTimeout(timer);
-  }, [url, start, end, active]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [url, current.start, current.end, active, hold]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (active && !hold) play(); else video.current?.pause(); }, [active, hold]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const el = box.current, v = video.current; if (!el || !v) return;
@@ -56,14 +87,14 @@ export default function FilmGuidePlayer({ active, src, start, end, hold, holdLab
   const sound = muted ? (lang === 'de' ? 'Ton an' : 'Sound on') : (lang === 'de' ? 'Ton aus' : 'Sound off');
   return <div className={`media${active ? '' : ' off'}`} hidden={!active}>
     <div ref={box} className={`player framed${ready ? ' ready' : ''}${swap ? ' swap' : ''}${hold ? ' hold' : ''}${whole ? ' whole' : ''}`}>
-      <div className="vid"><video ref={video} playsInline muted={muted} preload="metadata" data-testid="fg-video"
+      <div className="vid"><canvas ref={canvas} className="keep" hidden={!frame || hold} aria-hidden="true" /><video ref={video} playsInline muted={muted || Boolean(silent)} preload={still ? 'auto' : 'metadata'} data-testid="fg-video"
         onLoadedMetadata={() => { seek(seg.current.start); play(); }}
         onTimeUpdate={e => { const v = e.currentTarget, s = seg.current; if ((s.end && v.currentTime > s.end) || v.currentTime >= v.duration - 0.2 || v.currentTime < s.start - 0.5) seek(s.start); }}
-        onSeeked={() => setReady(true)} onPlaying={() => setReady(true)}
-        onError={() => { if (url !== reel.url) setFailed(src); }} /></div>
-      {hold && <div className="still" style={{ backgroundImage: `url(${poster.url})` }}><span>{holdLabel}</span></div>}
+        onSeeked={() => setReady(true)} onPlaying={() => { setReady(true); if (wanted.current) setSeen(old => ({ page, played: true, frame: old.page === page && old.frame })); }}
+        onError={() => { if (tries < list.length - 1) setFail({ src, n: tries + 1 }); }} /></div>
+      {still && <div className={`still${hold || !played ? '' : ' gone'}`} data-testid="fg-still" style={{ backgroundImage: `url(${still})` }}>{hold && <span>{holdLabel}</span>}</div>}
       <div className="cap"><span>{caption}</span></div>
-      <button className="snd" type="button" onClick={() => { setMuted(m => !m); play(); }}>{sound}</button>
+      {!silent && <button className="snd" type="button" onClick={() => { setMuted(m => !m); play(); }}>{sound}</button>}
       <input ref={bar} className="scrub" type="range" min={0} max={1000} defaultValue={0} aria-label={lang === 'de' ? 'Spulen' : 'Seek'}
         onInput={e => { scrubbing.current = true; const [s0, s1] = range(), value = Number(e.currentTarget.value); if (s1 > s0) seek(s0 + value / 1000 * (s1 - s0)); box.current?.style.setProperty('--p', `${value / 10}%`); }}
         onChange={() => { scrubbing.current = false; }} onPointerUp={() => { scrubbing.current = false; }} />

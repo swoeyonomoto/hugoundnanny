@@ -75,9 +75,10 @@ export const defaultSettings = {
 export type GuideSettings = typeof defaultSettings;
 // Bundled fallback segments of the reel, used until the admin stores a clip for the key.
 export const optionClips: Record<string, { start: number; end: number }> = {
-  "style.natural": { start: 45, end: 50 },
-  "style.composed": { start: 41.5, end: 44 },
-  "style.mix": { start: 1, end: 4 },
+  // The look page plays its own short films (look.*); these reel segments only stand in when one is missing or fails.
+  "look.natural": { start: 45, end: 50 },
+  "look.composed": { start: 41.5, end: 44 },
+  "look.mix": { start: 1, end: 4 },
   "moments.both": { start: 17, end: 19.5 },
   "moments.story": { start: 35.5, end: 40 },
   "moments.details": { start: 41.5, end: 44 },
@@ -97,13 +98,16 @@ export const optionClips: Record<string, { start: number; end: number }> = {
 };
 // Keys the admin clips tab offers even before a row exists.
 export const newClipKeys = ["moments.both", "moments.story", "moments.details", "moments.around"] as const;
-// Bundled chapter segments: desk = only shown on wide screens, clip = nothing plays until one option is chosen, big = full 3:2 picture.
-export const chapterMedia: Record<string, { start: number; end: number; desk?: boolean; clip?: string; big?: boolean }> = {
+// Bundled chapter segments: desk = only shown on wide screens, hold = a still until one option is chosen, big = full 3:2 picture,
+// silent = films without sound, own = the page never reads a stored chapter clip.
+export const chapterMedia: Record<string, { start: number; end: number; desk?: boolean; hold?: boolean; big?: boolean; silent?: boolean }> = {
   intro: { start: 0, end: 60 },
   you: { start: 13.8, end: 17.5, desk: true },
-  style: { start: 1, end: 4, clip: "style.mix", big: true },
+  style: { start: 1, end: 4, hold: true, big: true, silent: true },
   moments: { start: 9, end: 12.5 },
   shoot: { start: 11.5, end: 15 },
   extras: { start: 19.5, end: 24 },
   about: { start: 40.8, end: 44.9, desk: true },
 };
+// Where an option's clip is stored: the look page has its own films, every other question uses "<question>.<option>".
+export const clipKey = (question: string, option: string) => (question === "style" ? `look.${option}` : `${question}.${option}`);

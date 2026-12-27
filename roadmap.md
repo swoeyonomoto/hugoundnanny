@@ -98,3 +98,8 @@
 - [x] Gallery library with cards, search, quick switcher, switches, unsaved state and tap-to-pick photos.
 - [x] Film preview images (frame from film, gallery photo or upload; title image as fallback). 127 tests pass; checked desktop and 375px with sample galleries and a real film frame. Live signed-in saving and upload permission unverified. Not published.
 - [x] Copy the branded gallery.hugo-nanny.de link for every gallery, including film-only and section links. 159 tests pass; admin check confirms all copied links are branded. The branded host still needs a redirect to the preview service for the couple's photo to appear in WhatsApp. Frontend change needs publishing.
+
+## Film Guide look films and offer fixes
+- [x] Look page plays the three stored look films (own reel segment as fallback), new still, background preparation, no sound button; clips tab lists them first and converts Dropbox share links.
+- [x] Offers can be accepted after a plan was sent; accepted only when recorded as an offer, one notification. Deployed film-guide-load and film-guide-save; checked live with invented couples, removed afterwards.
+- [x] Smallest-phone plan page: amounts on one line, label spacing, fits at 320x568 in EN/DE. Not published. Real iPhone playback unverified.

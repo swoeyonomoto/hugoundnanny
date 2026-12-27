@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import SEO from '@/components/SEO';
@@ -9,7 +9,9 @@ import { AboutForm, Amount, Breakdown, CheckModal, CurrencySwitch, GuideQuestion
 import { currencyMoney, referenceRate, type GuideCurrency } from '@/lib/film-guide/currency';
 import { CH, UI, findOpt } from '@/lib/film-guide/content';
 import { chapterIds, chapterNumber, chooseCoverage, contactKeys, contactProblem, contactValue, discountAmount, estimate, missingAnswers, pickOption, recStep, stepExtraHours, stepPhotoDays, stepExtraCount, type ContactKey, type GuideAnswers } from '@/lib/film-guide/logic';
-import { pageClip } from '@/lib/film-guide/clips';
+import { lookFilms, pageClip } from '@/lib/film-guide/clips';
+import { useLookFilms } from '@/hooks/use-look-films';
+import lookStart from '@/assets/film-guide-look-start.jpg.asset.json';
 import { WIDE_QUERY, fitScreen, isWide } from '@/lib/film-guide/fit-screen';
 import { glitter } from '@/lib/film-guide/glitter';
 import { contactLabels, tr } from '@/lib/film-guide/summary';
@@ -21,7 +23,7 @@ const TYPING = /INPUT|TEXTAREA|SELECT/;
 
 export default function FilmGuide() {
   const { settings, clips } = useGuideConfig();
-  const { offer, showOffer, acceptOffer, a, setAnswers, lang, setLang, step, setStep, sent, ready, loadError, token, touch, begin, finish, viewOnly, ownPlan, confirmed } = useGuideSession(settings);
+  const { offer, offerAccepted, showOffer, acceptOffer, a, setAnswers, lang, setLang, step, setStep, sent, ready, loadError, token, touch, begin, finish, viewOnly, ownPlan, confirmed } = useGuideSession(settings);
   const [sending, setSending] = useState(false);
   const [fullGuide, setFullGuide] = useState(false);
   const [offerError, setOfferError] = useState('');
@@ -71,6 +73,9 @@ export default function FilmGuide() {
   const showVideo = Boolean(clip) && (wide || !clip?.desk);
   const lastClip = useRef(clip); if (clip) lastClip.current = clip;
   const shown = clip ?? lastClip.current;
+  // Dropbox needs a moment to start: the three look films get ready in the background, on the look page only.
+  const films = useMemo(() => lookFilms(clips), [clips]);
+  const preloaded = useLookFilms(ready && !loadError && !offerView && id === 'style', films);
 
   /* ── no page may scroll ── */
   const big = Boolean(clip?.big);
@@ -179,7 +184,7 @@ export default function FilmGuide() {
     </div><div className="progress"><i style={{ width: `${offerView ? 0 : step / (CH.length - 1) * 100}%` }} /></div>
       {viewOnly && <p className="view-note" role="note">{t('Preview, nothing is saved', 'Vorschau, es wird nichts gespeichert')}</p>}
     </header>
-    {offerView && offer ? <main className="stage offer-stage"><FilmGuideOffer offer={offer} lang={lang} names={a.names} date={a.date} place={a.place} contact={offerContact} needsDetails={!a.names.trim() || !contactValue(a) || needsDetails.current} sent={sent} sending={sending} error={offerError} whatsapp={settings.whatsapp}
+    {offerView && offer ? <main className="stage offer-stage"><FilmGuideOffer offer={offer} lang={lang} names={a.names} date={a.date} place={a.place} contact={offerContact} needsDetails={!a.names.trim() || !contactValue(a) || needsDetails.current} sent={offerAccepted} sending={sending} error={offerError} whatsapp={settings.whatsapp}
       onNames={value => { needsDetails.current = true; onText('names', value); }}
       onContact={value => { needsDetails.current = true; update(current => value.includes('@') ? { ...current, email: value, contactVia: 'email' } : { ...current, wa1: value, contactVia: 'whatsapp' }); }}
       onAccept={() => void accept()} onFullGuide={() => { setFullGuide(true); window.scrollTo({ top: 0 }); }} /></main> : <>
@@ -198,7 +203,8 @@ export default function FilmGuide() {
             : id === 'plan' ? <><PlanPanel ctx={ctx} note={hkdNote} />{showPrices && <CurrencySwitch currency={currency} onChange={setCurrency} lang={lang} />}</> : <SentPanel lang={lang} />}
         </div></div>}
         {shown && <FilmGuidePlayer key="player" active={showVideo} src={shown.src} start={shown.start} end={shown.end} hold={Boolean(clip?.hold)} holdLabel={t('Choose one to watch it', 'Wählt eins aus und seht es euch an')}
-          caption={clip?.option ? tr(findOpt(clip.option[0], clip.option[1])?.t, lang) : ''} whole={big} lang={lang} />}
+          caption={clip?.option ? tr(findOpt(clip.option[0], clip.option[1])?.t, lang) : ''} whole={big} lang={lang}
+          page={id} still={id === 'style' ? lookStart.url : undefined} preloaded={preloaded[shown.src]} fallback={shown.fallback} silent={Boolean(clip?.silent)} />}
       </section></main>
       <Breakdown ctx={ctx} open={breakdown && showEstimate} currency={currency} onCurrency={setCurrency} note={hkdNote} />
       <nav className="dock"><div className="dock-inner">
