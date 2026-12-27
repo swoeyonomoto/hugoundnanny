@@ -1,5 +1,5 @@
 import { CREW_LINE, DAYS_LINE, LOSS, UI, WHY, findOpt, type L } from './content';
-import { SHOOT_HOURS, contactKeys, coverageHours, discountAmount, estimate, extrasAll, filmPrice, formatMoney, hoursText, isIncluded, optionCharge, partnerNames, photoDays, priceLines, recommend, statementsPrice, subtotal, type ContactKey, type GuideAnswers, type Language, type PriceLine } from './logic';
+import { SHOOT_HOURS, contactKeys, coverageHours, discountAmount, estimate, extrasAll, filmPrice, formatMoney, hoursText, isIncluded, optionCharge, partnerNames, photoDays, contentDays, socialCount, priceLines, recommend, statementsPrice, subtotal, type ContactKey, type GuideAnswers, type Language, type PriceLine } from './logic';
 import { defaultSettings, type GuideSettings } from './settings';
 import { currencyMoney, referenceRate, type GuideCurrency } from './currency';
 
@@ -25,6 +25,8 @@ export function lineLabel(line: PriceLine, a: GuideAnswers, lang: Language): str
   if (line.key === 'contentDays') return contentText(a.contentDays, lang);
   const [key, id] = line.key.split('.');
   if (key === 'shootLen') return `${de ? 'Paarshooting' : 'Couple shoot'} ${optionLabel('shootLen', id, lang)}`;
+  if (key === 'extras' && id === 'social') return `${optionLabel(key, id, lang)} × ${socialCount(a)}`;
+  if (key === 'extras' && id === 'content') { const n = contentDays(a); return de ? `Content Creation · ${n} ${n > 1 ? 'Tage' : 'Tag'}` : `Content creation · ${n} day${n > 1 ? 's' : ''}`; }
   if (key === 'extras' && id === 'photo') { const n = photoDays(a); return de ? `Fotografie · ${n} ${n > 1 ? 'Tage' : 'Tag'}` : `Photography · ${n} day${n > 1 ? 's' : ''}`; }
   return optionLabel(key, id, lang);
 }
@@ -61,8 +63,8 @@ export function planRows(a: GuideAnswers, lang: Language, settings: GuideSetting
   const pr = (v: number) => (!money ? '' : v ? `+ ${money(v)}` : tr(UI.included, lang));
   const shoot = optionCharge(a, 'shootLen', a.shootLen, settings) + (a.shootWhen ? optionCharge(a, 'shootWhen', a.shootWhen, settings) : 0);
   const ex = extrasAll(a);
-  const extras = [...ex.map(x => (x === 'photo' ? `${de ? 'Fotografie' : 'Photography'} (${photoText(photoDays(a), lang)})` : optionLabel('extras', x, lang)) + (isIncluded(a, 'extras', x) ? (de ? ' (inkl.)' : ' (incl.)') : '')), ...(a.contentDays > 0 ? [contentText(a.contentDays, lang)] : [])];
-  const extrasSum = ex.reduce((sum, x) => sum + optionCharge(a, 'extras', x, settings), 0) + (a.contentDays > 0 ? a.contentDays * settings.prices.contentCreator.day : 0);
+  const extras = ex.map(x => (x === 'photo' ? `${de ? 'Fotografie' : 'Photography'} (${photoText(photoDays(a), lang)})` : x === 'social' ? `${optionLabel('extras', x, lang)} × ${socialCount(a)}` : x === 'content' ? contentText(contentDays(a), lang) : optionLabel('extras', x, lang)) + (isIncluded(a, 'extras', x) ? (de ? ' (inkl.)' : ' (incl.)') : ''));
+  const extrasSum = ex.reduce((sum, x) => sum + optionCharge(a, 'extras', x, settings), 0);
   const hours = coverageHours(a, settings);
   return [
     ...(a.feel.length ? [{ key: 'you', label: de ? 'Ihr zwei' : 'You two', value: a.feel.map(v => (v === 'other' && a.feelNote.trim() ? a.feelNote.trim() : optionLabel('feel', v, lang))).join(', '), small: a.people.trim() ? (de ? 'Unbedingt im Film: ' : 'Must be in the film: ') + a.people.trim() : '', price: '' }] : []),

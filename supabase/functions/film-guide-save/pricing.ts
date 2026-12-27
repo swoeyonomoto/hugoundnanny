@@ -32,11 +32,13 @@ export function serverEstimate(answers: unknown, storedSettings: unknown): numbe
     if (x === 'photo') {
       const n = v2 ? Math.max(1, Math.min(number(a.photoDays) || 9, { one: 1, two: 2, three: 3 }[days])) : Math.max(1, number(a.photoDays));
       total += n * p.photographer.day;
-    } else if (v2 && x === 'speeches') total += p.speechesFilm;
+    } else if (x === 'content') continue; // contentDays is charged once below, for old and new guides.
+    else if (v2 && x === 'speeches') total += p.speechesFilm;
     else if (v2 && x === 'letters') total += p.voices.letters;
-    else total += number(p.extras[x as keyof typeof p.extras]) * (!v2 && x === 'social' ? Math.max(1, number(a.socialCount, 1)) : 1);
+    else total += number(p.extras[x as keyof typeof p.extras]) * (x === 'social' ? Math.max(1, number(a.socialCount, 1)) : 1);
   }
-  total += Math.max(0, number(a.contentDays)) * p.contentCreator.day;
+  const creatorDays = Math.max(0, number(a.contentDays)) || (v2 && extras.includes('content') ? { one: 1, two: 2, three: 3 }[days] : 0);
+  total += creatorDays * p.contentCreator.day;
   const gross = round(total), discount = Math.max(0, Math.min(100, number(a.discount)));
   return round(gross - round(gross * discount / 100));
 }

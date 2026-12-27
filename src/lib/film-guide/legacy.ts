@@ -32,7 +32,7 @@ export function legacyRows(answers: unknown, lang: Language): LegacyRow[] {
     { label: t('Couple shoot', 'Paarshooting'), value: [one('shootLen'), one('shootWhen')].filter(Boolean).join(' · ') },
     { label: t('Voices', 'Stimmen'), value: many('voices') },
     { label: t('Speeches', 'Reden'), value: [one('speechCount'), Array.isArray(a.speechesFilm) && a.speechesFilm.length ? t('Full speeches film', 'Kompletter Reden-Film') : ''].filter(Boolean).join(' · ') },
-    { label: 'Extras', value: [many('extras'), Array.isArray(a.extras) && a.extras.includes('social') && n('socialCount') > 1 ? `Social shorts ×${n('socialCount')}` : ''].filter(Boolean).join(' · ') },
+    { label: 'Extras', value: Array.isArray(a.extras) ? a.extras.filter((x): x is string => typeof x === 'string').map(x => x === 'social' ? `${t('Social shorts', 'Social Shorts')} × ${a.days === 'three' ? 3 : Math.max(1, n('socialCount'))}` : CHOICES.extras?.[x]?.[lang === 'de' ? 1 : 0] ?? x).join(', ') : '' },
     { label: t('Photographer', 'Fotograf'), value: Array.isArray(a.extras) && a.extras.includes('photo') ? `${Math.max(1, n('photoDays'))} ${t('day(s)', 'Tag(e)')}` : '' },
     { label: t('Content creation', 'Content Creation'), value: n('contentDays') ? `${n('contentDays')} ${t('day(s)', 'Tag(e)')}` : '' },
   ];

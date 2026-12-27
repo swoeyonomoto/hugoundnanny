@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { GuideRichText } from './FilmGuideCopy';
 import { GUESTS, LABELS, SENT_STEPS, UI, type L, type Question } from '@/lib/film-guide/content';
-import { MAX_EXTRA_HOURS, contactKeys, coverageHours, dayCount, discountAmount, estimate, filmPrice, isAvailable, isIncluded, optionCost, photoDays, priceLines, recommend, statementsPrice, subtotal, type ContactKey, type ContactProblem, type Crew, type Days, type GuideAnswers, type Language } from '@/lib/film-guide/logic';
+import { MAX_EXTRA_HOURS, contactKeys, coverageHours, dayCount, discountAmount, estimate, filmPrice, isAvailable, isIncluded, optionCost, photoDays, contentDays, socialCount, type ExtraCounter, priceLines, recommend, statementsPrice, subtotal, type ContactKey, type ContactProblem, type Crew, type Days, type GuideAnswers, type Language } from '@/lib/film-guide/logic';
 import type { GuideSettings } from '@/lib/film-guide/settings';
 import { contactLabels, formattedDate, guestsLabel, lineLabel, planRows, recommendation, splitText, tr } from '@/lib/film-guide/summary';
 import type { GuideCurrency } from '@/lib/film-guide/currency';
@@ -31,10 +31,18 @@ export function MoreTime({ ctx, title, onStep }: { ctx: Ctx; title: string; onSt
     <Stepper lang={lang} value={`${a.extraHours}${de(lang) ? ' Std.' : ' h'}`} less={() => onStep(-1)} more={() => { if (a.extraHours < MAX_EXTRA_HOURS) onStep(1); }} /></div>;
 }
 
-interface QuestionProps { q: Question; ctx: Ctx; onPick: (key: string, id: string) => void; onText: (key: string, value: string) => void; onHours: (dir: 1 | -1) => void; onPhoto: (dir: 1 | -1) => void }
-export function GuideQuestion({ q, ctx, onPick, onText, onHours, onPhoto }: QuestionProps) {
+interface QuestionProps { q: Question; ctx: Ctx; onPick: (key: string, id: string) => void; onText: (key: string, value: string) => void; onHours: (dir: 1 | -1) => void; onPhoto: (dir: 1 | -1) => void; onCount: (key: ExtraCounter, dir: 1 | -1) => void }
+export function GuideQuestion({ q, ctx, onPick, onText, onHours, onPhoto, onCount }: QuestionProps) {
   const { a, lang, settings, money } = ctx;
   if (q.showIf && !q.showIf(a)) return null;
+  if (q.counts) {
+    const counters = [
+      { key: 'social' as const, title: 'Reels', value: socialCount(a), show: a.extras.includes('social') && a.days !== 'three', price: settings.prices.extras.social, per: de(lang) ? 'pro Reel' : 'each' },
+      { key: 'photo' as const, title: de(lang) ? 'Fototage' : 'Photo days', value: photoDays(a), show: a.extras.includes('photo') && a.days !== 'one', price: settings.prices.photographer.day, per: de(lang) ? 'pro Tag' : 'per day' },
+      { key: 'content' as const, title: de(lang) ? 'Creator-Tage' : 'Creator days', value: contentDays(a), show: a.extras.includes('content') && a.days !== 'one', price: settings.prices.contentCreator.day, per: de(lang) ? 'pro Tag' : 'per day' },
+    ].filter(c => c.show);
+    return counters.length ? <div className="q counts">{counters.map(c => <div className="count" role="group" aria-label={c.title} key={c.key}><b>{c.title}</b><small>{money ? `${money(c.price)} ${c.per}` : ''}</small><Stepper lang={lang} value={String(c.value)} less={() => onCount(c.key, -1)} more={() => onCount(c.key, 1)} /></div>)}</div> : null;
+  }
   const value = (a as unknown as Record<string, unknown>)[q.key];
   if (q.photo) return <div className="q"><div className="more"><div><b>{de(lang) ? 'Wie viele Tage Fotografie?' : 'Photographer for how many days?'}</b><small>{money ? `${money(settings.prices.photographer.day)} ${de(lang) ? 'pro Tag' : 'per day'} · ` : ''}{de(lang) ? 'bis zu 10 Std. am Tag' : 'up to 10 hours a day'}</small></div>
     <Stepper lang={lang} value={String(photoDays(a))} less={() => onPhoto(-1)} more={() => { if (photoDays(a) < dayCount(a.days)) onPhoto(1); }} /></div></div>;

@@ -93,6 +93,7 @@ export const optionClips: Record<string, { start: number; end: number }> = {
   "extras.super8": { start: 0.5, end: 3.5 },
   "extras.vhs": { start: 57.5, end: 60 },
   "extras.photo": { start: 39.5, end: 42 },
+  "extras.content": { start: 55.5, end: 58 },
 };
 // Keys the admin clips tab offers even before a row exists.
 export const newClipKeys = ["moments.both", "moments.story", "moments.details", "moments.around"] as const;

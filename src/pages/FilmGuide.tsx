@@ -8,7 +8,7 @@ import { GuideRichText } from '@/components/film-guide/FilmGuideCopy';
 import { AboutForm, Amount, Breakdown, CheckModal, CurrencySwitch, GuideQuestion, IntroFields, PlanCopy, PlanPanel, RecCopy, RecPanel, Saving, SentCopy, SentPanel, problemText, type Ctx } from '@/components/film-guide/FilmGuideParts';
 import { currencyMoney, referenceRate, type GuideCurrency } from '@/lib/film-guide/currency';
 import { CH, UI, findOpt } from '@/lib/film-guide/content';
-import { chapterIds, chapterNumber, chooseCoverage, contactKeys, contactProblem, contactValue, discountAmount, estimate, missingAnswers, pickOption, recStep, stepExtraHours, stepPhotoDays, type ContactKey, type GuideAnswers } from '@/lib/film-guide/logic';
+import { chapterIds, chapterNumber, chooseCoverage, contactKeys, contactProblem, contactValue, discountAmount, estimate, missingAnswers, pickOption, recStep, stepExtraHours, stepPhotoDays, stepExtraCount, type ContactKey, type GuideAnswers } from '@/lib/film-guide/logic';
 import { pageClip } from '@/lib/film-guide/clips';
 import { WIDE_QUERY, fitScreen, isWide } from '@/lib/film-guide/fit-screen';
 import { glitter } from '@/lib/film-guide/glitter';
@@ -189,7 +189,7 @@ export default function FilmGuide() {
             : chapter.h1 ? <h1><GuideRichText text={tr(chapter.title, lang)} /></h1> : <h2><GuideRichText text={tr(chapter.title, lang)} /></h2>}
           {(chapter.lead || []).map((paragraph, index) => <p className="lead" key={index}><GuideRichText text={tr(paragraph, lang)} /></p>)}
           {chapter.names && <IntroFields ctx={ctx} state={fieldState} resume={!token && !viewOnly ? ownPlan : null} />}
-          {(chapter.qs || []).map(q => <GuideQuestion key={q.key} q={q} ctx={ctx} onPick={onPick} onText={onText} onHours={dir => update(current => stepExtraHours(current, dir))} onPhoto={dir => update(current => stepPhotoDays(current, dir))} />)}
+          {(chapter.qs || []).map(q => <GuideQuestion key={q.key} q={q} ctx={ctx} onPick={onPick} onText={onText} onHours={dir => update(current => stepExtraHours(current, dir))} onPhoto={dir => update(current => stepPhotoDays(current, dir))} onCount={(key, dir) => update(current => stepExtraCount(current, key, dir))} />)}
           {chapter.hint && <p className={`hint${a.extras.includes('speeches') && a.crew !== 'two' ? ' show' : ''}`}>{tr(chapter.hint, lang)}</p>}
           {chapter.form && <AboutForm ctx={ctx} state={fieldState} onVia={via => update(current => ({ ...current, contactVia: via }))} />}
         </div>

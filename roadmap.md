@@ -1,3 +1,8 @@
+## Film Guide extras correction (not published)
+- [x] Match revised extras copy and counter layout; preserve old saved counts/content choices and estimates on opening.
+- [x] Per-reel and creator-day pricing match client/server; 167 frontend tests and 32 server tests pass, including legacy recovery, admin summaries and reduced coverage.
+- [x] EN/DE, all extras, one/two/three film days and HKD/EUR checked without scrolling at all five requested sizes; latest type check OK. Deployed only film-guide-save; live invalid-input validation checked without looking up a lead. No publishing, schema changes or existing-lead access.
+
 ## Approved Film Guide rebuild (not published)
 - [x] Rebuild the eight-page bilingual guide from the supplied HTML: email confirmation before start, token-scoped recovery, blank plain links and no-write view links.
 - [x] Update only Film Guide admin: separate contacts, eight/eleven-step progress and funnels, old saved summaries, random link suffixes, four new moment clip rows.

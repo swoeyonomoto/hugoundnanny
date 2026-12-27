@@ -8,16 +8,15 @@ export type ContactKey = 'email' | 'wa1' | 'wa2';
 export interface GuideAnswers {
   guide_version: 2;
   feel: string[]; feelNote: string; people: string; nervous: string[]; nervousNote: string;
-  style: string; moments: string[]; custom: boolean; days: Days; crew: Crew; extraHours: number; photoDays: number; daysNote: string;
+  style: string; moments: string[]; custom: boolean; days: Days; crew: Crew; extraHours: number; socialCount: number; photoDays: number; daysNote: string;
   shootLen: 'h1' | 'h15' | 'h2'; shootWhen: string; extras: string[];
   names: string; date: string; place: string; guests: string; contactVia: ContactVia; wa1: string; wa2: string; email: string; story: string;
-  /** Only priced and shown for couples who saved it in the earlier guide. */
   contentDays: number; discount: number; currency: 'EUR' | 'HKD';
 }
 export const initialAnswers: GuideAnswers = {
   guide_version: 2,
   feel: [], feelNote: '', people: '', nervous: [], nervousNote: '',
-  style: '', moments: [], custom: false, days: 'one', crew: 'one', extraHours: 0, photoDays: 0, daysNote: '',
+  style: '', moments: [], custom: false, days: 'one', crew: 'one', extraHours: 0, socialCount: 1, photoDays: 0, daysNote: '',
   shootLen: 'h1', shootWhen: '', extras: [],
   names: '', date: '', place: '', guests: '', contactVia: 'whatsapp', wa1: '', wa2: '', email: '', story: '',
   contentDays: 0, discount: 0, currency: 'HKD',
@@ -30,7 +29,7 @@ export const LAST_NUMBER = 8;
 export const planStep = chapterIds.indexOf('plan');
 export const recStep = chapterIds.indexOf('rec');
 export const MOMENTS = ['both', 'story', 'details', 'around'] as const;
-export const EXTRAS = ['feature', 'speeches', 'ceremony', 'social', 'letters', 'super8', 'vhs', 'photo'] as const;
+export const EXTRAS = ['feature', 'speeches', 'ceremony', 'social', 'letters', 'super8', 'vhs', 'photo', 'content'] as const;
 const RANK = { one: 1, two: 2, three: 3 } as const;
 export const dayCount = (days: Days) => RANK[days];
 export const round50 = (amount: number) => Math.round(amount / 50) * 50;
@@ -64,6 +63,8 @@ export function isAvailable(a: GuideAnswers, key: string, id: string) {
 /** Keeps dependent answers consistent after the days change. */
 export function normalize(a: GuideAnswers, prevDays?: Days): GuideAnswers {
   const next = { ...a };
+  // Only a coverage change by the couple adjusts creator days; opening older answers must preserve them.
+  if (prevDays && prevDays !== next.days && next.extras.includes('content') && next.contentDays > RANK[next.days]) next.contentDays = 0;
   if (next.shootWhen && !isAvailable(next, 'shootWhen', next.shootWhen)) next.shootWhen = '';
   if (prevDays === 'three' && next.days !== 'three' && next.shootWhen === 'dayafter') next.shootWhen = '';
   if (next.days === 'three' && !next.shootWhen) next.shootWhen = 'dayafter';
@@ -78,6 +79,7 @@ export function pickOption(a: GuideAnswers, key: ListKey | 'style' | 'shootLen' 
   if (key === 'style' || key === 'shootLen' || key === 'shootWhen') return normalize({ ...a, [key]: id } as GuideAnswers);
   if (isIncluded(a, key, id)) return a;
   let next: GuideAnswers = { ...a, [key]: toggleMulti(a[key], id) };
+  if (key === 'extras' && id === 'content' && !next.extras.includes('content')) next.contentDays = 0;
   const prev = a.days;
   if (key === 'moments' && !next.custom) next = { ...next, ...recommend(next) };
   return normalize(next, prev);
@@ -94,7 +96,18 @@ export function stepPhotoDays(a: GuideAnswers, dir: 1 | -1): GuideAnswers {
   const n = Math.max(1, Math.min(RANK[a.days], photoDays(a) + dir));
   return { ...a, photoDays: n === RANK[a.days] ? 0 : n };
 }
-export const extrasAll = (a: GuideAnswers) => EXTRAS.filter(x => a.extras.includes(x) || isIncluded(a, 'extras', x));
+/** Saved counts above three remain intact; only new increments stop at three. */
+export const socialCount = (a: Pick<GuideAnswers, 'days' | 'socialCount'>) => a.days === 'three' ? 3 : Math.max(1, a.socialCount || 1);
+export const contentDays = (a: Pick<GuideAnswers, 'days' | 'contentDays'>) => Math.max(1, a.contentDays || RANK[a.days]);
+export type ExtraCounter = 'social' | 'photo' | 'content';
+export function stepExtraCount(a: GuideAnswers, key: ExtraCounter, dir: 1 | -1): GuideAnswers {
+  if (key === 'photo') return stepPhotoDays(a, dir);
+  const value = key === 'social' ? socialCount(a) : contentDays(a), max = key === 'social' ? 3 : RANK[a.days];
+  if (dir === 1 && value >= max) return a;
+  const n = Math.max(1, value + dir);
+  return key === 'social' ? { ...a, socialCount: n } : { ...a, contentDays: n === max ? 0 : n };
+}
+export const extrasAll = (a: GuideAnswers) => EXTRAS.filter(x => a.extras.includes(x) || isIncluded(a, 'extras', x) || (x === 'content' && a.contentDays > 0));
 
 /* ── prices ── */
 export const statementsPrice = (a: GuideAnswers, settings: GuideSettings = defaultSettings, crew: Crew = a.crew) => (has(a, 'story') && crew === 'one' ? settings.prices.voices.interviews : 0);
@@ -103,10 +116,12 @@ export function optionCost(a: GuideAnswers, key: string, id: string, settings: G
   const p = settings.prices;
   if (key === 'shootWhen') return id === 'dayafter' ? p.shootWhen.dayafter : 0;
   if (key !== 'extras') return 0;
+  if (id === 'social') return p.extras.social * socialCount(a);
+  if (id === 'content') return p.contentCreator.day * contentDays(a);
   if (id === 'photo') return p.photographer.day * photoDays(a);
   if (id === 'speeches') return p.speechesFilm;
   if (id === 'letters') return p.voices.letters;
-  if (id === 'feature' || id === 'social' || id === 'ceremony' || id === 'super8' || id === 'vhs') return p.extras[id];
+  if (id === 'feature' || id === 'ceremony' || id === 'super8' || id === 'vhs') return p.extras[id];
   return 0;
 }
 export const optionCharge = (a: GuideAnswers, key: string, id: string, settings: GuideSettings = defaultSettings) => (isIncluded(a, key, id) ? 0 : optionCost(a, key, id, settings));
@@ -122,7 +137,6 @@ export function priceLines(a: GuideAnswers, settings: GuideSettings = defaultSet
   if (a.shootWhen) add('shootWhen', a.shootWhen);
   if (has(a, 'story')) lines.push({ key: 'statements', amount: statementsPrice(a, settings) });
   for (const extra of extrasAll(a)) add('extras', extra);
-  if (a.contentDays > 0) lines.push({ key: 'contentDays', amount: a.contentDays * settings.prices.contentCreator.day });
   return lines;
 }
 export function subtotal(a: GuideAnswers, settings: GuideSettings = defaultSettings) { return round50(priceLines(a, settings).reduce((sum, line) => sum + line.amount, 0)); }

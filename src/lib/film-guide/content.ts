@@ -5,7 +5,7 @@ export type L = { en: string; de: string };
 export interface Opt { id: string; t: L; d?: L }
 export interface Question {
   key: string; opts?: Opt[]; multi?: boolean; chips?: boolean; plain?: boolean; compact?: boolean; tell?: boolean; optional?: boolean;
-  note?: boolean; line?: boolean; time?: boolean; photo?: boolean; label?: L; hint?: L | false; ph?: L; showIf?: (a: GuideAnswers) => boolean;
+  note?: boolean; line?: boolean; time?: boolean; photo?: boolean; counts?: boolean; label?: L; hint?: L | false; ph?: L; showIf?: (a: GuideAnswers) => boolean;
 }
 export interface ChapterDef { id: Chapter; label: L; h1?: boolean; names?: boolean; form?: boolean; panel?: boolean; title?: L; lead?: L[]; qs?: Question[]; hint?: L }
 
@@ -109,13 +109,14 @@ export const CH: ChapterDef[] = [
         { id: 'feature', t: { en: 'Documentary edit, 30 min', de: 'Doku-Edit, 30 Min.' }, d: { en: 'Your whole day as it happened, with the real voices.', de: 'Euer ganzer Tag, wie er war, mit den echten Stimmen.' } },
         { id: 'speeches', t: { en: 'Full speeches film', de: 'Kompletter Reden-Film' }, d: { en: 'Every speech, uncut.', de: 'Jede Rede, ungeschnitten.' } },
         { id: 'ceremony', t: { en: 'Full ceremony film', de: 'Komplette Trauung' }, d: { en: 'Your ceremony, uncut.', de: 'Eure Trauung, ungeschnitten.' } },
-        { id: 'social', t: { en: 'Social shorts', de: 'Social Shorts' }, d: { en: 'Three vertical clips to share.', de: 'Drei vertikale Clips zum Teilen.' } },
+        { id: 'social', t: { en: 'Social shorts', de: 'Social Shorts' }, d: { en: 'Vertical reels, ready to post.', de: 'Vertikale Reels, fertig zum Posten.' } },
         { id: 'letters', t: { en: 'Letters to each other', de: 'Briefe aneinander' }, d: { en: 'You first hear them in the film.', de: 'Ihr hört sie zum ersten Mal im Film.' } },
         { id: 'super8', t: { en: 'Super 8', de: 'Super 8' }, d: { en: 'A short film on real analogue film.', de: 'Ein kurzer Film, echt analog gedreht.' } },
         { id: 'vhs', t: { en: 'VHS nostalgia film', de: 'VHS-Nostalgiefilm' }, d: { en: 'The party, like your parents’ video.', de: 'Die Party, wie im Video eurer Eltern.' } },
         { id: 'photo', t: { en: 'Photography too', de: 'Auch Fotografie' }, d: { en: 'Someone from our team, same eye.', de: 'Jemand aus unserem Team, gleicher Blick.' } },
+        { id: 'content', t: { en: 'Content creation', de: 'Content Creation' }, d: { en: 'A young creator with an iPhone, fluent in TikTok and Instagram.', de: 'Junge Creator mit iPhone, zu Hause auf TikTok und Instagram.' } },
       ] },
-      { key: 'photoDays', photo: true, optional: true, showIf: a => a.extras.includes('photo') && a.days !== 'one' },
+      { key: 'counts', counts: true, optional: true },
     ],
     hint: { en: 'With one cinematographer, speeches are filmed from one angle only.', de: 'Mit einer Kamera werden Reden nur aus einer Perspektive gefilmt.' } },
   { id: 'about', form: true, label: { en: 'About you', de: 'Über euch' },
