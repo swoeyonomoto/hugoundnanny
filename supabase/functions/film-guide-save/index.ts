@@ -40,7 +40,8 @@ Deno.serve(async req => {
       let query = client.from('film_guide_leads').update(update).eq('token', token).eq('answers', JSON.stringify(lead.answers ?? {}));
       // The receipt state must still be the one just read, so of two clicks at the same moment only one write succeeds.
       if (finalizing) query = lead.sent_at ? query.eq('sent_at', lead.sent_at) : query.is('sent_at', null);
-      if (accept_offer) query = query.eq('custom_offer', JSON.stringify(lead.custom_offer)).or('sent_via.is.null,sent_via.neq.offer');
+      if (finalizing) query = lead.sent_via === null ? query.is('sent_via', null) : query.eq('sent_via', lead.sent_via);
+      if (accept_offer) query = query.eq('custom_offer', JSON.stringify(lead.custom_offer));
       const { data: saved, error } = await query.select(FIELDS).maybeSingle();
       if (error) throw error;
       if (!saved) continue;
