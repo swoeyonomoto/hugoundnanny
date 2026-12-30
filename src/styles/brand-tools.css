@@ -95,3 +95,7 @@ body .fga-detail h3 { font: 300 24px/1.1 "Story Serif", serif; margin-top: 18px;
 .gallery-page .gal-segments small { font-family: "Story Text", sans-serif; letter-spacing: 0; }
 .gallery-page :is(.gal-tray-actions a, .gal-tray-actions button) { letter-spacing: .08em; }
 .gallery-page .gal-dialog label { font-size: 13px; text-transform: none; }
+#root .gallery-page.gallery-page :is(h1, h2, h3, .gal-h, .gf-film-title) { font-variant-numeric: lining-nums; }
+@media (max-width: 640px) {
+  .gallery-page :is(.gal-tray-actions a, .gal-tray-actions button) { font-size: 9.5px; letter-spacing: .02em; line-height: 1.25; padding-left: 6px; padding-right: 6px; }
+}
