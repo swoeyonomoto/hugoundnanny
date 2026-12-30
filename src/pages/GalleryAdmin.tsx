@@ -14,6 +14,7 @@ export default function GalleryAdmin() {
   // ?view=... lets the planner link straight to a tool
   const [adminView,setAdminViewState] = useState(() => { const wanted = new URLSearchParams(window.location.search).get("view") ?? ""; return VIEWS.includes(wanted) ? wanted : "film"; });
   const [websiteOpened, setWebsiteOpened] = useState(adminView === "website");
+  const [menuOpen, setMenuOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const setAdminView = (view: string) => {
     setAdminViewState(view);
@@ -64,9 +65,10 @@ export default function GalleryAdmin() {
   if (!allowed) return <main className="gallery-admin"><p>Dieses Konto hat keinen Admin-Zugriff.</p><Button onClick={() => supabase.auth.signOut().then(() => window.location.reload())}>Abmelden</Button></main>;
 
   return <main className="gallery-admin">
-    <header className="brand-bar">
+    <header className={`brand-bar${menuOpen ? " open" : ""}`}>
       <a className="brand-logo" href="/" aria-label="Hugo + Nanny" />
-      <nav aria-label="Hugo + Nanny Studio">
+      <button type="button" className="brand-menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>{menuOpen ? "Close" : "Menu"}</button>
+      <nav aria-label="Hugo + Nanny Studio" onClick={() => setMenuOpen(false)}>
         {filmAllowed && <button type="button" aria-current={adminView === "film" ? "page" : undefined} onClick={() => setAdminView("film")}>Film guide</button>}
         {galleryAllowed && <button type="button" aria-current={adminView === "galleries" ? "page" : undefined} onClick={() => setAdminView("galleries")}>Galleries</button>}
         {filmAllowed && <button type="button" aria-current={adminView === "website" ? "page" : undefined} onClick={() => setAdminView("website")}>Website</button>}

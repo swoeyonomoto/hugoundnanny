@@ -3,17 +3,17 @@
 
 /* ===== 1. Admin (hugo-nanny.de/admin) ===== */
 #root main.gallery-admin.gallery-admin {
-  --ga-ink: 27 18% 19%; --ga-paper: 38 44% 97%; --ga-panel: 40 60% 99%; --ga-line: 35 32% 84%;
-  --primary: 31 37% 39%; --primary-foreground: 0 0% 100%; --secondary: 36 40% 90%; --secondary-foreground: 27 18% 19%;
-  --muted: 36 40% 93%; --muted-foreground: 31 12% 38%; --accent: 36 40% 90%; --accent-foreground: 27 18% 19%;
+  --ga-ink: 27 18% 19%; --ga-paper: 0 0% 100%; --ga-panel: 0 0% 100%; --ga-line: 35 28% 87%;
+  --primary: 31 37% 39%; --primary-foreground: 0 0% 100%; --secondary: 36 43% 93%; --secondary-foreground: 27 18% 19%;
+  --muted: 36 40% 95%; --muted-foreground: 31 12% 38%; --accent: 36 43% 93%; --accent-foreground: 27 18% 19%;
   --radius: 0px;
   font-family: "Story Text", system-ui, sans-serif;
 }
 /* menus and dialogs open outside the admin root */
 body .ga-gallery-menu[role="menu"], body .fga-dialog, body .fga-detail {
-  --background: 40 60% 99%; --foreground: 27 18% 19%; --popover: 40 60% 99%; --popover-foreground: 27 18% 19%; --card: 40 60% 99%;
-  --primary: 31 37% 39%; --primary-foreground: 0 0% 100%; --secondary: 36 40% 90%; --secondary-foreground: 27 18% 19%;
-  --muted: 36 40% 93%; --muted-foreground: 31 12% 38%; --accent: 36 40% 90%; --accent-foreground: 27 18% 19%;
+  --background: 0 0% 100%; --foreground: 27 18% 19%; --popover: 0 0% 100%; --popover-foreground: 27 18% 19%; --card: 0 0% 100%;
+  --primary: 31 37% 39%; --primary-foreground: 0 0% 100%; --secondary: 36 43% 93%; --secondary-foreground: 27 18% 19%;
+  --muted: 36 40% 95%; --muted-foreground: 31 12% 38%; --accent: 36 43% 93%; --accent-foreground: 27 18% 19%;
   --border: 35 32% 84%; --input: 35 32% 84%; --ring: 31 37% 39%; --radius: 0px;
   border-radius: 0; color: hsl(var(--foreground)); font-family: "Story Text", system-ui, sans-serif;
 }
@@ -46,10 +46,10 @@ body .fga-detail h3 { font: 300 24px/1.1 "Story Serif", serif; margin-top: 18px;
 
 /* square, flat surfaces and lines */
 #root main.gallery-admin.gallery-admin :is(button, input:not(.ga-switch):not([type=radio]), select, textarea, article, .ga-block, .ga-gallery-editor, .ga-search, .ga-switch-panel, .ga-cover, .ga-pick-grid button, .ga-poster-thumb, .ga-poster-panel, .ga-upload-button, .fga-search, .fga-offer, .sa-choice label, .sa-slot > div:first-child, .ga-chips > span, .ga-pick-tags i, .ga-savebar, .ga-editor-tabs) { border-radius: 0; }
-#root main.gallery-admin.gallery-admin .ga-card { border: 0; background: hsl(var(--secondary) / .6); }
-#root main.gallery-admin.gallery-admin .ga-card:hover { box-shadow: none; transform: none; background: hsl(var(--secondary)); }
+#root main.gallery-admin.gallery-admin .ga-card { border: 0; background: none; }
+#root main.gallery-admin.gallery-admin .ga-card:hover { box-shadow: none; transform: none; background: hsl(var(--secondary) / .6); }
 #root main.gallery-admin.gallery-admin .ga-card .ga-cover { aspect-ratio: 3/2; }
-#root main.gallery-admin.gallery-admin .ga-chips > span { padding: 5px 8px; background: hsl(var(--ga-paper)); color: hsl(var(--muted-foreground)); }
+#root main.gallery-admin.gallery-admin .ga-chips > span { padding: 5px 8px; background: hsl(var(--secondary)); color: hsl(var(--muted-foreground)); }
 #root main.gallery-admin.gallery-admin .ga-chips .is-live { background: hsl(var(--primary)); color: #fff; }
 #root main.gallery-admin.gallery-admin .ga-chips .is-dirty { background: hsl(35 38% 80%); color: hsl(var(--ga-ink)); }
 #root main.gallery-admin.gallery-admin .ga-savebar { background: hsl(35 38% 80%); color: hsl(var(--ga-ink)); box-shadow: none; }
@@ -62,7 +62,7 @@ body .fga-detail h3 { font: 300 24px/1.1 "Story Serif", serif; margin-top: 18px;
 #root main.gallery-admin.gallery-admin .fga-metrics { border-bottom: 0; }
 
 /* shared top bar, identical in the planner */
-.brand-bar { position: sticky; top: 0; z-index: 20; height: 72px; display: flex; align-items: center; gap: clamp(24px, 4vw, 60px); padding: 0 clamp(20px, 3.4vw, 48px); background: #faf7f2; color: #3a3028; border-bottom: 1px solid #e4d9ca; }
+.brand-bar { position: sticky; top: 0; z-index: 20; height: 72px; display: flex; align-items: center; gap: clamp(24px, 4vw, 60px); padding: 0 clamp(20px, 3.4vw, 48px); background: #fff; color: #3a3028; border-bottom: 1px solid #e7dfd4; }
 .brand-bar .brand-logo { flex: none; margin-left: -11px; width: 118px; height: 34px; background: #8a6640; -webkit-mask: url(/story/logo.png) left/contain no-repeat; mask: url(/story/logo.png) left/contain no-repeat; }
 .brand-bar nav { flex: 1; min-width: 0; display: flex; align-items: center; gap: clamp(18px, 2.4vw, 34px); overflow-x: auto; scrollbar-width: none; }
 .brand-bar nav::-webkit-scrollbar { display: none; }
@@ -71,11 +71,17 @@ body .fga-detail h3 { font: 300 24px/1.1 "Story Serif", serif; margin-top: 18px;
 #root .brand-bar nav .brand-end { margin-left: auto; }
 #root .brand-bar :focus-visible { outline: 2px solid #8a6640; outline-offset: 3px; }
 #root main.gallery-admin.gallery-admin .ga-content { max-width: 1500px; margin: 0 auto; padding: clamp(36px, 4.4vw, 68px) clamp(20px, 3.4vw, 48px) 96px; }
+.brand-menu { display: none; }
 @media (max-width: 800px) {
-  .brand-bar { height: 104px; flex-direction: column; align-items: stretch; justify-content: center; gap: 0; }
+  .brand-bar { height: 64px; justify-content: space-between; }
   .brand-bar .brand-logo { width: 104px; height: 30px; margin-left: -10px; }
-  .brand-bar nav { flex: none; }
-  #root main.gallery-admin.gallery-admin :is(.ga-editor-bar, .sa-bar) { top: 104px; }
+  #root .brand-bar .brand-menu { display: inline-flex; align-items: center; min-height: 44px; padding: 0; background: none; border: 0; color: #8a6640; font-family: "Story Label", "Story Text", sans-serif; font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
+  .brand-bar nav { display: none; }
+  .brand-bar.open nav { position: absolute; top: 100%; left: 0; right: 0; display: grid; gap: 0; max-height: calc(100dvh - 64px); overflow-y: auto; padding: 8px 20px 28px; background: #fff; border-bottom: 1px solid #e7dfd4; }
+  #root .brand-bar.open nav :is(a, button) { min-height: 52px; justify-content: flex-start; width: 100%; border-bottom: 1px solid #f1ebe2; font-size: 12px; }
+  #root .brand-bar.open nav .brand-end { margin-left: 0; }
+  #root main.gallery-admin.gallery-admin :is(.ga-editor-bar, .sa-bar) { top: 64px; }
+  #root main.gallery-admin.gallery-admin :is(input:not([type=checkbox]):not([type=radio]), select, textarea) { font-size: 16px; }
 }
 
 /* ===== 2. Couple galleries: only the typography, layout and colours stay ===== */
@@ -95,6 +101,7 @@ body .fga-detail h3 { font: 300 24px/1.1 "Story Serif", serif; margin-top: 18px;
 .gallery-page .gal-segments small { font-family: "Story Text", sans-serif; letter-spacing: 0; }
 .gallery-page :is(.gal-tray-actions a, .gal-tray-actions button) { letter-spacing: .08em; }
 .gallery-page .gal-dialog label { font-size: 13px; text-transform: none; }
+
 #root .gallery-page.gallery-page :is(h1, h2, h3, .gal-h, .gf-film-title) { font-variant-numeric: lining-nums; }
 @media (max-width: 640px) {
   #root .gallery-page.gallery-page .gal-tray-actions { grid-template-columns: 1fr .7fr 1.3fr; }
