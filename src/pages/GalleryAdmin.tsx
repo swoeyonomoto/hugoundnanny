@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
-import { ExternalLink, Film as FilmIcon, Images, LayoutTemplate, CalendarDays, Settings, LogOut, Save, Globe } from "lucide-react";
+import { Save } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import FilmGuideAdmin from "@/components/film-guide/FilmGuideAdmin";
@@ -7,9 +8,18 @@ import GalleryWorkspace from "@/components/gallery/GalleryWorkspace";
 import StoryAdmin from "@/components/story/StoryAdmin";
 import "@/styles/admin-workspace.css";
 
+const VIEWS = ["film", "galleries", "website", "account"];
+
 export default function GalleryAdmin() {
-  const [adminView,setAdminView] = useState("film");
-  const [websiteOpened, setWebsiteOpened] = useState(false);
+  // ?view=... lets the planner link straight to a tool
+  const [adminView,setAdminViewState] = useState(() => { const wanted = new URLSearchParams(window.location.search).get("view") ?? ""; return VIEWS.includes(wanted) ? wanted : "film"; });
+  const [websiteOpened, setWebsiteOpened] = useState(adminView === "website");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const setAdminView = (view: string) => {
+    setAdminViewState(view);
+    if (view === "website") setWebsiteOpened(true);
+    if (searchParams.get("view") !== view) setSearchParams((previous) => { const next = new URLSearchParams(previous); next.set("view", view); return next; }, { replace: true });
+  };
   const [galleryAllowed,setGalleryAllowed] = useState(false);
   const [filmAllowed,setFilmAllowed] = useState(false);
   const [sessionReady, setSessionReady] = useState(false);
@@ -29,8 +39,8 @@ export default function GalleryAdmin() {
         const {data:filmRole}=await supabase.rpc("film_guide_is_admin");
         setFilmAllowed(filmRole === true);
         setAllowed(Boolean(role) || filmRole === true);
-        if (!role && filmRole === true) setAdminView("film");
-        if (role && filmRole !== true) setAdminView("galleries");
+        if (!role && filmRole === true && adminView === "galleries") setAdminViewState("film");
+        if (role && filmRole !== true && adminView !== "account") setAdminViewState("galleries");
       }
       setSessionReady(true);
     });
@@ -50,13 +60,23 @@ export default function GalleryAdmin() {
   };
 
   if (!sessionReady) return <main className="gallery-admin"><p>Lädt …</p></main>;
-  if (!signedIn) return <main className="gallery-admin"><form className="ga-login" onSubmit={signIn}><img src="/photos/logo-left.png" alt="Hugo + Nanny" /><h1>Client workspace</h1><label>E-Mail<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label><label>Passwort<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>{message && <p>{message}</p>}<Button type="submit">Anmelden</Button></form></main>;
+  if (!signedIn) return <main className="gallery-admin"><form className="ga-login" onSubmit={signIn}><img src="/photos/logo-left.png" alt="Hugo + Nanny" /><h1>Studio</h1><label>E-Mail<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label><label>Passwort<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>{message && <p>{message}</p>}<Button type="submit">Anmelden</Button></form></main>;
   if (!allowed) return <main className="gallery-admin"><p>Dieses Konto hat keinen Admin-Zugriff.</p><Button onClick={() => supabase.auth.signOut().then(() => window.location.reload())}>Abmelden</Button></main>;
 
   return <main className="gallery-admin">
-    <header className="ga-head"><div><img src="/photos/logo-left.png" alt="Hugo + Nanny" /><span>Client workspace</span></div><Button variant="ghost" size="icon" title="Abmelden" onClick={() => supabase.auth.signOut().then(() => window.location.reload())}><LogOut /></Button></header>
-    <div className="ga-shell">
-      <nav className="ga-nav" aria-label="Client workspace"><h2>Workspace</h2>{filmAllowed && <Button variant={adminView === "film" ? "secondary" : "ghost"} onClick={()=>setAdminView("film")}><FilmIcon size={17}/>Film guide</Button>}{galleryAllowed && <Button variant={adminView === "galleries" ? "secondary" : "ghost"} onClick={()=>setAdminView("galleries")}><Images size={17}/>Galerien & Shop</Button>}{filmAllowed && <Button variant={adminView === "website" ? "secondary" : "ghost"} onClick={() => { setWebsiteOpened(true); setAdminView("website"); }}><Globe size={17}/>Website</Button>}<details className="ga-tools"><summary>Weitere Tools</summary><a className="ga-link" href="https://hugonannystory.lovable.app" target="_blank" rel="noreferrer"><LayoutTemplate size={17}/>Couple Decks<ExternalLink size={12}/></a><a className="ga-link" href="https://hugonanny-planner.lovable.app" target="_blank" rel="noreferrer"><CalendarDays size={17}/>Planner & Day Management<ExternalLink size={12}/></a></details><h2>Account</h2><Button variant={adminView === "account" ? "secondary" : "ghost"} onClick={()=>setAdminView("account")}><Settings size={17}/>Login & Sicherheit</Button></nav>
+    <header className="brand-bar">
+      <a className="brand-logo" href="/" aria-label="Hugo + Nanny" />
+      <nav aria-label="Hugo + Nanny Studio">
+        {filmAllowed && <button type="button" aria-current={adminView === "film" ? "page" : undefined} onClick={() => setAdminView("film")}>Film guide</button>}
+        {galleryAllowed && <button type="button" aria-current={adminView === "galleries" ? "page" : undefined} onClick={() => setAdminView("galleries")}>Galleries</button>}
+        {filmAllowed && <button type="button" aria-current={adminView === "website" ? "page" : undefined} onClick={() => setAdminView("website")}>Website</button>}
+        <a href="https://hugonanny-planner.lovable.app/admin">Planner</a>
+        <a href="https://hugonannystory.lovable.app" target="_blank" rel="noreferrer">Couple decks</a>
+        <button type="button" className="brand-end" aria-current={adminView === "account" ? "page" : undefined} onClick={() => setAdminView("account")}>Account</button>
+        <button type="button" onClick={() => supabase.auth.signOut().then(() => window.location.reload())}>Sign out</button>
+      </nav>
+    </header>
+    <div>
       <div className="ga-content">
         {message && <Button className="ga-message" onClick={() => setMessage("")}>{message}</Button>}
         {adminView === "account" ? <div className="ga-account"><AccountSettings onMessage={setMessage} /></div> : adminView === "film" && filmAllowed ? <FilmGuideAdmin /> : null}

@@ -1,0 +1,97 @@
+/* One brand language for the tools and the couple galleries.
+   Fonts come from story.css (Story Serif / Story Label / Story Text). Import this file last. */
+
+/* ===== 1. Admin (hugo-nanny.de/admin) ===== */
+#root main.gallery-admin.gallery-admin {
+  --ga-ink: 27 18% 19%; --ga-paper: 38 44% 97%; --ga-panel: 40 60% 99%; --ga-line: 35 32% 84%;
+  --primary: 31 37% 39%; --primary-foreground: 0 0% 100%; --secondary: 36 40% 90%; --secondary-foreground: 27 18% 19%;
+  --muted: 36 40% 93%; --muted-foreground: 31 12% 38%; --accent: 36 40% 90%; --accent-foreground: 27 18% 19%;
+  --radius: 0px;
+  font-family: "Story Text", system-ui, sans-serif;
+}
+/* menus and dialogs open outside the admin root */
+body .ga-gallery-menu[role="menu"], body .fga-dialog, body .fga-detail {
+  --background: 40 60% 99%; --foreground: 27 18% 19%; --popover: 40 60% 99%; --popover-foreground: 27 18% 19%; --card: 40 60% 99%;
+  --primary: 31 37% 39%; --primary-foreground: 0 0% 100%; --secondary: 36 40% 90%; --secondary-foreground: 27 18% 19%;
+  --muted: 36 40% 93%; --muted-foreground: 31 12% 38%; --accent: 36 40% 90%; --accent-foreground: 27 18% 19%;
+  --border: 35 32% 84%; --input: 35 32% 84%; --ring: 31 37% 39%; --radius: 0px;
+  border-radius: 0; color: hsl(var(--foreground)); font-family: "Story Text", system-ui, sans-serif;
+}
+body .fga-dialog h2, body .fga-detail > h2 { font: 300 34px/1.05 "Story Serif", serif; letter-spacing: -.01em; }
+body .fga-detail h3 { font: 300 24px/1.1 "Story Serif", serif; margin-top: 18px; }
+
+/* headlines */
+#root main.gallery-admin.gallery-admin :is(h1, h2, h3) { font-family: "Story Serif", serif; font-weight: 300; letter-spacing: -.012em; line-height: 1.05; }
+#root main.gallery-admin.gallery-admin h1 { font-size: clamp(42px, 4.4vw, 64px); }
+#root main.gallery-admin.gallery-admin h2 { font-size: 28px; }
+#root main.gallery-admin.gallery-admin h3 { font-size: 24px; }
+#root main.gallery-admin.gallery-admin .ga-login h1 { font-size: 48px; }
+#root main.gallery-admin.gallery-admin :is(.ga-card-body strong, .ga-current strong, .sa-row > header strong) { font: 300 25px/1.1 "Story Serif", serif; }
+#root main.gallery-admin.gallery-admin .ga-current strong { font-size: 23px; }
+#root main.gallery-admin.gallery-admin .ga-cover { font: 300 26px/1 "Story Serif", serif; }
+#root main.gallery-admin.gallery-admin :is(.ga-current, .ga-switch-panel) .ga-cover { font-size: 13px; }
+#root main.gallery-admin.gallery-admin .fga-metrics strong { font: 300 52px/.9 "Story Serif", serif; font-variant-numeric: lining-nums; }
+#root main.gallery-admin.gallery-admin .fga-saved-price strong { font: 300 28px/1 "Story Serif", serif; font-variant-numeric: lining-nums; }
+#root main.gallery-admin.gallery-admin .film-guide-admin td > button { font: 300 23px/1.15 "Story Serif", serif; color: hsl(var(--ga-ink)); }
+
+/* small caps labels, like the home page menu */
+#root main.gallery-admin.gallery-admin :is(.brand-bar nav, .ga-editor-tabs button, .fga-tabs button, .fga-filters button, .fga-head p, .ga-section-head p, .film-guide-admin th, .ga-chips > span, .ga-pick-modes button),
+#root main.gallery-admin.gallery-admin :is(.fga-head, .ga-library-head, .ga-section, .sa-bar) > button,
+#root main.gallery-admin.gallery-admin :is(.fga-actions, .ga-bar-actions, .ga-savebar, form) > button:not([title]) {
+  font-family: "Story Label", "Story Text", sans-serif; font-weight: 500; text-transform: uppercase; letter-spacing: .14em; font-size: 11px;
+}
+#root main.gallery-admin.gallery-admin .film-guide-admin th, #root main.gallery-admin.gallery-admin .ga-chips > span { font-size: 10px; letter-spacing: .1em; }
+#root main.gallery-admin.gallery-admin label { font-size: 12.5px; color: hsl(var(--muted-foreground)); text-transform: none; }
+#root main.gallery-admin.gallery-admin :is(label.ga-toggle strong, .sa-choice strong) { color: hsl(var(--ga-ink)); font-weight: 500; }
+
+/* square, flat surfaces and lines */
+#root main.gallery-admin.gallery-admin :is(button, input:not(.ga-switch):not([type=radio]), select, textarea, article, .ga-block, .ga-gallery-editor, .ga-search, .ga-switch-panel, .ga-cover, .ga-pick-grid button, .ga-poster-thumb, .ga-poster-panel, .ga-upload-button, .fga-search, .fga-offer, .sa-choice label, .sa-slot > div:first-child, .ga-chips > span, .ga-pick-tags i, .ga-savebar, .ga-editor-tabs) { border-radius: 0; }
+#root main.gallery-admin.gallery-admin .ga-card { border: 0; background: hsl(var(--secondary) / .6); }
+#root main.gallery-admin.gallery-admin .ga-card:hover { box-shadow: none; transform: none; background: hsl(var(--secondary)); }
+#root main.gallery-admin.gallery-admin .ga-card .ga-cover { aspect-ratio: 3/2; }
+#root main.gallery-admin.gallery-admin .ga-chips > span { padding: 5px 8px; background: hsl(var(--ga-paper)); color: hsl(var(--muted-foreground)); }
+#root main.gallery-admin.gallery-admin .ga-chips .is-live { background: hsl(var(--primary)); color: #fff; }
+#root main.gallery-admin.gallery-admin .ga-chips .is-dirty { background: hsl(35 38% 80%); color: hsl(var(--ga-ink)); }
+#root main.gallery-admin.gallery-admin .ga-savebar { background: hsl(35 38% 80%); color: hsl(var(--ga-ink)); box-shadow: none; }
+#root main.gallery-admin.gallery-admin .ga-message { background: hsl(var(--primary)); color: #fff; }
+#root main.gallery-admin.gallery-admin :is(.fga-tabs, .ga-editor-tabs) { display: flex; flex-wrap: wrap; gap: 4px clamp(18px, 2.4vw, 34px); padding: 0; background: none; border: 0; border-bottom: 1px solid hsl(var(--ga-line)); }
+#root main.gallery-admin.gallery-admin :is(.fga-tabs, .ga-editor-tabs) button { min-height: 48px; height: auto; padding: 0; background: none; box-shadow: none; color: hsl(var(--muted-foreground)); border-bottom: 1px solid transparent; margin-bottom: -1px; }
+#root main.gallery-admin.gallery-admin :is(.fga-tabs button:hover, .ga-editor-tabs button:hover, .fga-tabs button.bg-primary, .ga-editor-tabs button[aria-current]) { color: hsl(var(--primary)); border-bottom-color: hsl(var(--primary)); }
+#root main.gallery-admin.gallery-admin .film-guide-admin th { background: none; border-bottom: 1px solid hsl(var(--ga-ink)); }
+#root main.gallery-admin.gallery-admin .film-guide-admin tbody tr:hover { background: hsl(var(--secondary) / .5); }
+#root main.gallery-admin.gallery-admin .fga-metrics { border-bottom: 0; }
+
+/* shared top bar, identical in the planner */
+.brand-bar { position: sticky; top: 0; z-index: 20; height: 72px; display: flex; align-items: center; gap: clamp(24px, 4vw, 60px); padding: 0 clamp(20px, 3.4vw, 48px); background: #faf7f2; color: #3a3028; border-bottom: 1px solid #e4d9ca; }
+.brand-bar .brand-logo { flex: none; margin-left: -11px; width: 118px; height: 34px; background: #8a6640; -webkit-mask: url(/story/logo.png) left/contain no-repeat; mask: url(/story/logo.png) left/contain no-repeat; }
+.brand-bar nav { flex: 1; min-width: 0; display: flex; align-items: center; gap: clamp(18px, 2.4vw, 34px); overflow-x: auto; scrollbar-width: none; }
+.brand-bar nav::-webkit-scrollbar { display: none; }
+#root .brand-bar nav :is(a, button) { flex: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0; background: none; border: 0; border-bottom: 1px solid transparent; font: inherit; letter-spacing: inherit; text-transform: inherit; color: #75695c; text-decoration: none; cursor: pointer; }
+#root .brand-bar nav :is(a, button):hover, #root .brand-bar nav [aria-current] { color: #8a6640; border-bottom-color: currentColor; }
+#root .brand-bar nav .brand-end { margin-left: auto; }
+#root .brand-bar :focus-visible { outline: 2px solid #8a6640; outline-offset: 3px; }
+#root main.gallery-admin.gallery-admin .ga-content { max-width: 1500px; margin: 0 auto; padding: clamp(36px, 4.4vw, 68px) clamp(20px, 3.4vw, 48px) 96px; }
+@media (max-width: 800px) {
+  .brand-bar { height: 104px; flex-direction: column; align-items: stretch; justify-content: center; gap: 0; }
+  .brand-bar .brand-logo { width: 104px; height: 30px; margin-left: -10px; }
+  .brand-bar nav { flex: none; }
+  #root main.gallery-admin.gallery-admin :is(.ga-editor-bar, .sa-bar) { top: 104px; }
+}
+
+/* ===== 2. Couple galleries: only the typography, layout and colours stay ===== */
+.gallery-page { font-family: "Story Text", system-ui, sans-serif; }
+#root .gallery-page.gallery-page :is(h1, h2, h3, .gal-h, .gf-film-title) { font-family: "Story Serif", serif; font-weight: 300; letter-spacing: -.015em; }
+#root .gallery-page.gallery-page em { font-family: "Story Serif", serif; font-weight: 300; font-style: italic; }
+#root .gallery-page.gallery-page .gal-hero h1 { font-size: clamp(56px, 6vw, 96px); line-height: .9; }
+#root .gallery-page.gallery-page .gal-h { font-size: clamp(46px, 6vw, 88px); line-height: .98; }
+#root .gallery-page.gallery-page .gal-h-sm { font-size: clamp(40px, 4.4vw, 64px); }
+#root .gallery-page.gallery-page .gal-product h3 { font-size: 29px; }
+#root .gallery-page.gallery-page .gal-cart-items h3 { font-size: 23px; }
+#root .gallery-page.gallery-page .gf-heading h2 { font-size: clamp(32px, 3.2vw, 44px); letter-spacing: 0; }
+.gallery-page :is(.gal-label, .gal-meta, .gal-enter, .gal-nav-links a, .gal-nav-links button, .gal-segments button, .gal-actions button, .gal-loading, .gal-coming, .gal-step, .gal-product-buy button, .gal-dialog-submit, .gal-checkout-button, .gal-tray-actions a, .gal-tray-actions button, .gal-lb-dl, .gf-caption, .gf-type) {
+  font-family: "Story Label", "Story Text", sans-serif; font-weight: 500; text-transform: uppercase; letter-spacing: .14em;
+}
+.gallery-page :is(.gal-label, .gal-meta, .gal-enter, .gal-nav-links a, .gal-nav-links button) { font-size: 11px; }
+.gallery-page .gal-segments small { font-family: "Story Text", sans-serif; letter-spacing: 0; }
+.gallery-page :is(.gal-tray-actions a, .gal-tray-actions button) { letter-spacing: .08em; }
+.gallery-page .gal-dialog label { font-size: 13px; text-transform: none; }
