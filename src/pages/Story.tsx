@@ -8,7 +8,8 @@ import "@/styles/story.css";
 
 const INSTAGRAM = "https://www.instagram.com/hugoundnanny";
 const WHATSAPP = "https://wa.me/4916097813272";
-const SPEED = [0.05, -0.06, 0.08, -0.04, 0.06, -0.08, 0.05, -0.04];
+/* Desktop only: how much faster (+) or slower (-) each floating photo moves than the page. */
+const SPEED = [0.18, -0.12, 0.34, 0.26, 0.12, -0.1, 0.32, 0.2];
 const reduced = () => window.matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 function Film({ film }: { film: StoryFilm }) {
@@ -65,9 +66,11 @@ function StoryContent({ content }: { content: SiteContent }) {
     const move = () => {
       const box = float.current;
       if (still || !box) return;
+      const flat = window.matchMedia("(max-width:760px)").matches;
       box.querySelectorAll<HTMLElement>("[data-s]").forEach((f) => {
+        if (flat) { f.style.transform = ""; return; }
         const y = f.offsetTop + box.offsetTop + f.offsetHeight / 2 - window.scrollY - window.innerHeight / 2;
-        if (Math.abs(y) < window.innerHeight * 1.6) f.style.transform = `translate3d(0,${(y * Number(f.dataset.s) * 2).toFixed(1)}px,0)`;
+        if (Math.abs(y) < window.innerHeight * 1.6) f.style.transform = `translate3d(0,${(y * Number(f.dataset.s)).toFixed(1)}px,0)`;
       });
     };
     const onScroll = () => {
