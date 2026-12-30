@@ -8,6 +8,7 @@ import Footer from "@/components/sections/Footer";
 import { useIsMobile } from "@/hooks/use-mobile";
 import SEO from "@/components/SEO";
 import { GENERAL_WHATSAPP_MESSAGE, getWhatsAppUrl } from "@/lib/whatsapp";
+import { blurOf } from "@/lib/story-photos";
 
 const ORG_LD = {
   "@context": "https://schema.org",
@@ -37,9 +38,11 @@ const VideoEl = ({ videoRef, style }: { videoRef: React.RefObject<HTMLVideoEleme
     loop
     playsInline
     preload="auto"
+    poster={window.matchMedia("(max-width:960px)").matches ? "/story/w/reel-640.webp" : "/story/w/reel-1280.webp"}
     style={{
       position: "absolute", top: 0, left: 0,
       width: "100%", height: "100%", objectFit: "cover",
+      background: blurOf("/story/reel.jpg"),
       ...style,
     }}
   />

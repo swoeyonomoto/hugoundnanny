@@ -72,6 +72,18 @@ export function toSiteContent(raw: unknown): SiteContent {
 const table = () => (supabase as any).from("hn_site_settings");
 const CACHE = "hn-site-content";
 
+/** index.html already asks for the content while the code is still loading. Used once, then the table is read directly. */
+type Early = Window & { __hnContent?: Promise<{ data: unknown }[]> | null };
+
+async function firstContent(): Promise<SiteContent> {
+  const early = (window as Early).__hnContent;
+  (window as Early).__hnContent = null;
+  if (early) {
+    try { return toSiteContent((await early)[0]?.data); } catch { /* ask again below */ }
+  }
+  return loadSiteContent();
+}
+
 export async function loadSiteContent(): Promise<SiteContent> {
   const { data, error } = await table().select("data").eq("id", "landing").maybeSingle();
   if (error) throw error;
@@ -95,7 +107,7 @@ export function useSiteContent(): SiteContent | null {
     let live = true;
     const fallback = () => live && setContent((c) => c ?? cached());
     const timer = window.setTimeout(fallback, 2000);
-    loadSiteContent().then((c) => {
+    firstContent().then((c) => {
       try { localStorage.setItem(CACHE, JSON.stringify(c)); } catch { /* private mode */ }
       if (live) setContent((old) => old ?? c);
     }).catch(fallback).finally(() => window.clearTimeout(timer));

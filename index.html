@@ -6,18 +6,38 @@
     <link rel="icon" href="/favicon.png" type="image/png" />
     <title>Hugo + Nanny - Wedding Photography & Film | Open Dates 2027</title>
     <meta name="description" content="Authentic wedding photography and film by Hugo, Nanny & Tilmann. Real moments, real stories. Check 2027 availability - packages from €3,900." />
+    <style>
+      .hn-pre { min-height: 100vh; min-height: 100svh; background: #faf9f5; }
+      .hn-story .hn-pre { background: linear-gradient(rgba(30,30,24,.34), rgba(30,30,24,.34)), url(data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAADwBACdASoYABMAPu1or1AppaSiqAqpMB2JYwC/7BBWMejYrNxccvhpLNvnWSULwgAA/uNLZXf1YpIwiji1qmkkhYhiE+cxbG6arZhPm+bHYvb4WV2vIMSp3kN2XDnOXk8bAnvzg5+nQZbMIzb7ji1ef9RJWjCcJzgsohYdKQsxsDiIB1Y/JECDk0FvOxftBc7IAA==) center/cover; }
+    </style>
+    <script>
+      // Opening of the home page: ask for the content and fetch the first pictures while the code is still loading
+      (function () {
+        var path = location.pathname.replace(/\/+$/, "") || "/";
+        if ((path !== "/" && path !== "/home") || !window.fetch) return;
+        var root = document.documentElement, small = matchMedia("(max-width:760px)").matches;
+        var add = function (o) { var l = document.createElement("link"); l.rel = "preload"; for (var k in o) l.setAttribute(k, o[k]); document.head.appendChild(l); };
+        if (path === "/home") root.classList.add("hn-story");
+        var key = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRyZm1wbXdra3pkZW1jYnV0YnVrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUxMzIzOTYsImV4cCI6MjA5MDcwODM5Nn0.7V4-BMyVW8cwbRDZaxD4YN5ZjOIO9WerckR9sJezibs";
+        window.__hnContent = fetch("https://trfmpmwkkzdemcbutbuk.supabase.co/rest/v1/hn_site_settings?id=eq.landing&select=data", { headers: { apikey: key, Authorization: "Bearer " + key } })
+          .then(function (r) { if (!r.ok) throw new Error("content"); return r.json(); });
+        window.__hnContent.then(function (rows) {
+          var d = (rows[0] && rows[0].data) || {};
+          if (path === "/" && d.startPage !== "story") { add({ as: "image", href: "/story/w/reel-" + (small ? 640 : 1280) + ".webp" }); return; }
+          root.classList.add("hn-story");
+          ["CormorantGaramond-300", "CormorantGaramond-300-Italic-s"].forEach(function (f) { add({ as: "font", type: "font/woff2", crossorigin: "", href: "/story/fonts/" + f + ".woff2" }); });
+          if (!d.heroBackground || d.heroBackground === "/story/bg.jpg") add({ as: "image", fetchpriority: "high", href: "/story/w/bg-" + (small ? 1100 : 1800) + ".webp" });
+          if (!d.heroPhoto || d.heroPhoto === "/story/lm6.jpg") add({ as: "image", fetchpriority: "high", href: "/story/w/lm6-480.webp", imagesrcset: "/story/w/lm6-480.webp 480w, /story/w/lm6-960.webp 960w", imagesizes: "(max-width:760px) 40vw, 26vw" });
+        }).catch(function () {});
+      })();
+    </script>
     <script type="application/ld+json">
       {"@context":"https://schema.org","@type":"Organization","name":"Hugo + Nanny","url":"https://hugoundnanny.lovable.app","logo":"https://hugoundnanny.lovable.app/photos/logo.png","sameAs":["https://www.instagram.com/hugoundnanny"]}
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;1,300&family=Inter:wght@300;400;500&family=Montserrat:wght@300;400&display=swap" rel="stylesheet" />
-    <link rel="preload" as="video" href="https://pub-389b609f3429428897e0717a18b3a2f0.r2.dev/Hugo%20%26%20Nanny%20Reel%204%2016-9_1.mp4" type="video/mp4" />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;1,300&family=Inter:wght@300;400;500&family=Montserrat:wght@300;400&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
     <meta name="author" content="Hugo + Nanny" />
-
-
-
-
 
     <meta property="og:title" content="hugo + nanny - Wedding Photography & Film" />
     <meta property="og:description" content="Authentic wedding photography and film. Real moments, real stories." />
@@ -31,7 +51,7 @@
 
   <body>
     <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=711556118500791&ev=PageView&noscript=1"/></noscript>
-    <div id="root"></div>
+    <div id="root"><div class="hn-pre"></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

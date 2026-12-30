@@ -1,27 +1,28 @@
+import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import Index from "./pages/Index.tsx";
+const Index = lazy(() => import("./pages/Index.tsx"));
 import StartPage from "./pages/StartPage";
 import { StoryRoute } from "./pages/Story";
-import AboutPage from "./pages/About.tsx";
-import AboutUs from "./pages/AboutUs.tsx";
-import ThankYou from "./pages/ThankYou.tsx";
-import Imprint from "./pages/Imprint.tsx";
-import Privacy from "./pages/Privacy.tsx";
+const AboutPage = lazy(() => import("./pages/About.tsx"));
+const AboutUs = lazy(() => import("./pages/AboutUs.tsx"));
+const ThankYou = lazy(() => import("./pages/ThankYou.tsx"));
+const Imprint = lazy(() => import("./pages/Imprint.tsx"));
+const Privacy = lazy(() => import("./pages/Privacy.tsx"));
 import NotFound from "./pages/NotFound.tsx";
-import PreviewVideo from "./pages/PreviewVideo.tsx";
-import PreviewMarie from "./pages/PreviewMarie.tsx";
-import Presentation from "./pages/Presentation.tsx";
-import Asia from "./pages/Asia.tsx";
-import Gallery from "./pages/Gallery";
-import GalleryAdmin from "./pages/GalleryAdmin";
-import FilmGuide from "./pages/FilmGuide";
+const PreviewVideo = lazy(() => import("./pages/PreviewVideo.tsx"));
+const PreviewMarie = lazy(() => import("./pages/PreviewMarie.tsx"));
+const Presentation = lazy(() => import("./pages/Presentation.tsx"));
+const Asia = lazy(() => import("./pages/Asia.tsx"));
+const Gallery = lazy(() => import("./pages/Gallery"));
+const GalleryAdmin = lazy(() => import("./pages/GalleryAdmin"));
+const FilmGuide = lazy(() => import("./pages/FilmGuide"));
 import { loadAllTracking } from "./lib/consent";
 loadAllTracking();
-import ViewPresentation from "./pages/ViewPresentation.tsx";
+const ViewPresentation = lazy(() => import("./pages/ViewPresentation.tsx"));
 
 const queryClient = new QueryClient();
 
@@ -32,7 +33,8 @@ const App = () => {
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <Routes>
+        <Suspense fallback={<div className="hn-pre" />}>
+          <Routes>
           <Route path="/" element={<StartPage />} />
           <Route path="/open-dates" element={<Index />} />
           <Route path="/home" element={<StoryRoute />} />
@@ -54,7 +56,8 @@ const App = () => {
           <Route path="/film-guide/:token" element={<FilmGuide />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
-        </Routes>
+          </Routes>
+        </Suspense>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

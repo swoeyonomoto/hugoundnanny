@@ -6,6 +6,6 @@ import { useSiteContent } from "@/lib/site-content";
 export default function StartPage() {
   const content = useSiteContent();
   if (new URLSearchParams(window.location.search).has("book")) return <Index />;
-  if (!content) return <div style={{ minHeight: "100vh", background: "#faf7f2" }} />;
+  if (!content) return <div className="hn-pre" />;
   return content.startPage === "story" ? <Story content={content} /> : <Index />;
 }

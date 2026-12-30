@@ -3,11 +3,15 @@ import { LanguageProvider, useLang } from "@/contexts/LanguageContext";
 import SEO from "@/components/SEO";
 import StoryPackages from "@/components/story/StoryPackages";
 import { filmSource, SiteContent, StoryFilm, useSiteContent } from "@/lib/site-content";
+import { blurOf, lightFile, photoProps } from "@/lib/story-photos";
 import { Helmet } from "react-helmet-async";
 import "@/styles/story.css";
 
 const INSTAGRAM = "https://www.instagram.com/hugoundnanny";
 const WHATSAPP = "https://wa.me/4916097813272";
+/* Tells the browser to fetch the opening pictures first (React 18 only knows the lowercase name). */
+const FIRST = { fetchpriority: "high" } as Record<string, string>;
+const phone = () => window.matchMedia("(max-width:760px)").matches;
 /* Desktop only: how much faster (+) or slower (-) each floating photo moves than the page. */
 const SPEED = [0.18, -0.12, 0.34, 0.26, 0.12, -0.1, 0.32, 0.2];
 const reduced = () => window.matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -45,8 +49,8 @@ function Film({ film }: { film: StoryFilm }) {
   return (
     <button ref={button} type="button" className={`s-film${mid ? " s-mid" : ""}`} disabled={!source} aria-label={`${t("Film ansehen:", "Play")} ${film.names}`} onClick={() => setOpen(true)}>
       {film.preview
-        ? <video ref={video} src={film.preview} poster={film.still || undefined} muted loop playsInline preload="metadata" />
-        : film.still && <img src={film.still} alt="" loading="lazy" />}
+        ? <video ref={video} src={film.preview} poster={film.still ? lightFile(film.still, phone()) : undefined} style={{ background: blurOf(film.still) }} muted loop playsInline preload="none" />
+        : film.still && <img {...photoProps(film.still, "(max-width:760px) 100vw, 1240px")} alt="" loading="lazy" />}
       <span>{film.names}</span>{source && <i />}
     </button>
   );
@@ -56,6 +60,10 @@ function StoryContent({ content }: { content: SiteContent }) {
   const { t, lang, setLang } = useLang();
   const [scrolled, setScrolled] = useState(false);
   const [quote, setQuote] = useState(0);
+  // The opening comes first: loose photos and the short video wait until its two pictures are there
+  const [opened, setOpened] = useState(false);
+  const [background] = useState(() => lightFile(content.heroBackground, phone()));
+  const hero = useRef<HTMLElement>(null);
   const float = useRef<HTMLElement>(null);
   const heroVideo = useRef<HTMLVideoElement>(null);
 
@@ -77,12 +85,25 @@ function StoryContent({ content }: { content: SiteContent }) {
       cancelAnimationFrame(frame); frame = requestAnimationFrame(move);
     };
     onScroll();
-    const v = heroVideo.current;
-    if (v) { v.muted = true; if (still) v.pause(); else v.play()?.catch(() => {}); }
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); cancelAnimationFrame(frame); };
   }, []);
+
+  useEffect(() => {
+    let live = true;
+    const go = () => { if (live) setOpened(true); };
+    const timer = window.setTimeout(go, 5000);
+    const pictures = [...(hero.current?.querySelectorAll("img") ?? [])];
+    Promise.all(pictures.map((img) => img.complete ? null : new Promise((done) => { img.addEventListener("load", done, { once: true }); img.addEventListener("error", done, { once: true }); }))).then(go);
+    return () => { live = false; window.clearTimeout(timer); };
+  }, []);
+  useEffect(() => {
+    const v = heroVideo.current;
+    if (!opened || !v || reduced()) return;
+    v.muted = true;
+    v.play()?.catch(() => {});
+  }, [opened]);
 
   const quotes = content.quotes;
   const current = quotes[quote % Math.max(quotes.length, 1)];
@@ -105,7 +126,10 @@ function StoryContent({ content }: { content: SiteContent }) {
 
   const photo = (src: string, label: string, className?: string, speed?: number) => (
     <a key={label} href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className={className} data-s={speed} aria-label={`Instagram, ${label}`}>
-      <img src={src} alt="" decoding="async" loading={speed === undefined ? "lazy" : undefined} />
+      {speed === undefined
+        ? <img {...photoProps(src, "(max-width:760px) 50vw, 33vw")} alt="" decoding="async" loading="lazy" />
+        : opened ? <img {...photoProps(src, "(max-width:760px) 40vw, 26vw")} alt="" decoding="async" />
+          : <img alt="" style={{ background: blurOf(src) }} />}
     </a>
   );
 
@@ -127,11 +151,11 @@ function StoryContent({ content }: { content: SiteContent }) {
       </header>
 
       <main>
-        <section className="s-hero">
-          <div className="s-back"><img src={content.heroBackground} alt="" /></div>
+        <section className="s-hero" ref={hero} style={{ background: blurOf(content.heroBackground) }}>
+          <div className="s-back"><img src={background} alt="" {...FIRST} /></div>
           <div className="s-pair">
-            <figure><img src={content.heroPhoto} alt="" /></figure>
-            <figure><video ref={heroVideo} src={content.heroVideo} autoPlay muted loop playsInline aria-label={t("Kurze Momente aus einem Hochzeitsfilm", "Short moments from a wedding film")} /></figure>
+            <figure><img {...photoProps(content.heroPhoto, "(max-width:760px) 40vw, 26vw")} alt="" {...FIRST} /></figure>
+            <figure><video ref={heroVideo} src={content.heroVideo} poster={content.heroVideo === "/story/hero.mp4" ? "/story/w/hero-640.webp" : undefined} style={{ background: blurOf(content.heroVideo) }} preload="none" muted loop playsInline aria-label={t("Kurze Momente aus einem Hochzeitsfilm", "Short moments from a wedding film")} /></figure>
           </div>
           <h1 aria-label="Hugo + Nanny"><span>Hugo +</span><span><em>Nanny</em></span></h1>
           <p className="s-sub">{t("Hochzeitsfilm + Fotografie.", "Wedding film + photography.")}<br />{t("Immer zusammen.", "Always together.")}</p>
@@ -159,7 +183,7 @@ function StoryContent({ content }: { content: SiteContent }) {
 
         <section className="s-flush">
           <div className="s-about">
-            <figure><img loading="lazy" src={content.about} alt={t("Die Menschen hinter Hugo + Nanny", "The people behind Hugo + Nanny")} /></figure>
+            <figure><img loading="lazy" {...photoProps(content.about, "(max-width:1000px) 100vw, 50vw")} alt={t("Die Menschen hinter Hugo + Nanny", "The people behind Hugo + Nanny")} /></figure>
             <div>
               <span className="s-lab">{t("Wer wir sind", "Who we are")}</span>
               <h2>{t("Wir erzählen", "We tell")} <em>{t("eure Geschichten.", "your stories.")}</em></h2>
@@ -171,7 +195,7 @@ function StoryContent({ content }: { content: SiteContent }) {
         </section>
 
         <section className="s-guide" aria-labelledby="story-guide">
-          <img src={content.heroBackground} alt="" loading="lazy" />
+          <img src={background} alt="" loading="lazy" style={{ background: blurOf(content.heroBackground) }} />
           <span className="s-lab">Film Guide</span>
           <h2 id="story-guide"><span>{t("Was kostet", "What does")}</span><span><em>{t("euer Tag?", "your day cost?")}</em></span></h2>
           <p>{t("Beantwortet ein paar Fragen und seht euren Preis sofort. In 5 Minuten, für Film und Foto.", "Answer a few questions and see your price right away. 5 minutes, for film and photo.")}</p>
@@ -234,6 +258,6 @@ export default function Story({ content }: { content: SiteContent }) {
 /** Fixed address /home, also while another start page is chosen. Hidden from search engines until it is the start page. */
 export function StoryRoute() {
   const content = useSiteContent();
-  if (!content) return <div style={{ minHeight: "100vh", background: "#faf7f2" }} />;
+  if (!content) return <div className="hn-pre" />;
   return <>{content.startPage !== "story" && <Helmet><meta name="robots" content="noindex" /></Helmet>}<Story content={content} /></>;
 }
