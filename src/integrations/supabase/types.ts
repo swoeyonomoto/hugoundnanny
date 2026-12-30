@@ -773,6 +773,25 @@ export type Database = {
           },
         ]
       }
+      hn_site_settings: {
+        Row: {
+          data: NonNullable<Json>
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          data?: NonNullable<Json>
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          data?: NonNullable<Json>
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       jr_early_access: {
         Row: {
           created_at: string
