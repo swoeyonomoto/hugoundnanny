@@ -1,13 +1,15 @@
 import { FormEvent, useEffect, useState } from "react";
-import { ExternalLink, Film as FilmIcon, Images, LayoutTemplate, CalendarDays, Settings, LogOut, Save } from "lucide-react";
+import { ExternalLink, Film as FilmIcon, Images, LayoutTemplate, CalendarDays, Settings, LogOut, Save, Globe } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import FilmGuideAdmin from "@/components/film-guide/FilmGuideAdmin";
 import GalleryWorkspace from "@/components/gallery/GalleryWorkspace";
+import StoryAdmin from "@/components/story/StoryAdmin";
 import "@/styles/admin-workspace.css";
 
 export default function GalleryAdmin() {
   const [adminView,setAdminView] = useState("film");
+  const [websiteOpened, setWebsiteOpened] = useState(false);
   const [galleryAllowed,setGalleryAllowed] = useState(false);
   const [filmAllowed,setFilmAllowed] = useState(false);
   const [sessionReady, setSessionReady] = useState(false);
@@ -54,11 +56,12 @@ export default function GalleryAdmin() {
   return <main className="gallery-admin">
     <header className="ga-head"><div><img src="/photos/logo-left.png" alt="Hugo + Nanny" /><span>Client workspace</span></div><Button variant="ghost" size="icon" title="Abmelden" onClick={() => supabase.auth.signOut().then(() => window.location.reload())}><LogOut /></Button></header>
     <div className="ga-shell">
-      <nav className="ga-nav" aria-label="Client workspace"><h2>Workspace</h2>{filmAllowed && <Button variant={adminView === "film" ? "secondary" : "ghost"} onClick={()=>setAdminView("film")}><FilmIcon size={17}/>Film guide</Button>}{galleryAllowed && <Button variant={adminView === "galleries" ? "secondary" : "ghost"} onClick={()=>setAdminView("galleries")}><Images size={17}/>Galerien & Shop</Button>}<details className="ga-tools"><summary>Weitere Tools</summary><a className="ga-link" href="https://hugonannystory.lovable.app" target="_blank" rel="noreferrer"><LayoutTemplate size={17}/>Couple Decks<ExternalLink size={12}/></a><a className="ga-link" href="https://hugonanny-planner.lovable.app" target="_blank" rel="noreferrer"><CalendarDays size={17}/>Planner & Day Management<ExternalLink size={12}/></a></details><h2>Account</h2><Button variant={adminView === "account" ? "secondary" : "ghost"} onClick={()=>setAdminView("account")}><Settings size={17}/>Login & Sicherheit</Button></nav>
+      <nav className="ga-nav" aria-label="Client workspace"><h2>Workspace</h2>{filmAllowed && <Button variant={adminView === "film" ? "secondary" : "ghost"} onClick={()=>setAdminView("film")}><FilmIcon size={17}/>Film guide</Button>}{galleryAllowed && <Button variant={adminView === "galleries" ? "secondary" : "ghost"} onClick={()=>setAdminView("galleries")}><Images size={17}/>Galerien & Shop</Button>}{filmAllowed && <Button variant={adminView === "website" ? "secondary" : "ghost"} onClick={() => { setWebsiteOpened(true); setAdminView("website"); }}><Globe size={17}/>Website</Button>}<details className="ga-tools"><summary>Weitere Tools</summary><a className="ga-link" href="https://hugonannystory.lovable.app" target="_blank" rel="noreferrer"><LayoutTemplate size={17}/>Couple Decks<ExternalLink size={12}/></a><a className="ga-link" href="https://hugonanny-planner.lovable.app" target="_blank" rel="noreferrer"><CalendarDays size={17}/>Planner & Day Management<ExternalLink size={12}/></a></details><h2>Account</h2><Button variant={adminView === "account" ? "secondary" : "ghost"} onClick={()=>setAdminView("account")}><Settings size={17}/>Login & Sicherheit</Button></nav>
       <div className="ga-content">
         {message && <Button className="ga-message" onClick={() => setMessage("")}>{message}</Button>}
         {adminView === "account" ? <div className="ga-account"><AccountSettings onMessage={setMessage} /></div> : adminView === "film" && filmAllowed ? <FilmGuideAdmin /> : null}
         {galleryAllowed && <div hidden={adminView !== "galleries"}><GalleryWorkspace onMessage={setMessage} /></div>}
+        {filmAllowed && websiteOpened && <div hidden={adminView !== "website"}><StoryAdmin onMessage={setMessage} /></div>}
       </div>
     </div>
   </main>;

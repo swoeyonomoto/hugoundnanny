@@ -4,6 +4,8 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Index from "./pages/Index.tsx";
+import StartPage from "./pages/StartPage";
+import { StoryRoute } from "./pages/Story";
 import AboutPage from "./pages/About.tsx";
 import AboutUs from "./pages/AboutUs.tsx";
 import ThankYou from "./pages/ThankYou.tsx";
@@ -31,7 +33,9 @@ const App = () => {
       <Sonner />
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Index />} />
+          <Route path="/" element={<StartPage />} />
+          <Route path="/open-dates" element={<Index />} />
+          <Route path="/v2" element={<StoryRoute />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/gang" element={<AboutUs />} />
           <Route path="/thank-you" element={<ThankYou />} />
