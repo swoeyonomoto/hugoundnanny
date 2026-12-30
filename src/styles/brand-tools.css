@@ -107,3 +107,10 @@ body .fga-detail h3 { font: 300 24px/1.1 "Story Serif", serif; margin-top: 18px;
   #root .gallery-page.gallery-page .gal-tray-actions { grid-template-columns: 1fr .7fr 1.3fr; }
   #root .gallery-page.gallery-page .gal-tray-actions > * { font-size: 9.5px; letter-spacing: .02em; line-height: 1.25; padding-left: 6px; padding-right: 6px; }
 }
+/* Film guide list on the phone: one block per couple instead of a wide table */
+@media (max-width: 800px) {
+  #root main.gallery-admin.gallery-admin .film-guide-admin :is(table, tbody) { display: block; width: 100%; min-width: 0; }
+  #root main.gallery-admin.gallery-admin .film-guide-admin thead { display: none; }
+  #root main.gallery-admin.gallery-admin .film-guide-admin tbody tr { display: grid; gap: 6px; padding: 18px 0; border-bottom: 1px solid #e7dfd4; }
+  #root main.gallery-admin.gallery-admin .film-guide-admin tbody td { display: block; width: auto; min-width: 0; padding: 0; border: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+}
