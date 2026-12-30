@@ -3,18 +3,18 @@
 
 /* ===== 1. Admin (hugo-nanny.de/admin) ===== */
 #root main.gallery-admin.gallery-admin {
-  --ga-ink: 27 18% 19%; --ga-paper: 0 0% 100%; --ga-panel: 0 0% 100%; --ga-line: 35 28% 87%;
-  --primary: 31 37% 39%; --primary-foreground: 0 0% 100%; --secondary: 36 43% 93%; --secondary-foreground: 27 18% 19%;
-  --muted: 36 40% 95%; --muted-foreground: 31 12% 38%; --accent: 36 43% 93%; --accent-foreground: 27 18% 19%;
+  --ga-ink: 60 4% 11%; --ga-paper: 0 0% 100%; --ga-panel: 0 0% 100%; --ga-line: 60 5% 88%;
+  --primary: 60 4% 11%; --primary-foreground: 0 0% 100%; --secondary: 60 9% 96%; --secondary-foreground: 60 4% 11%;
+  --muted: 60 9% 97%; --muted-foreground: 60 2% 37%; --accent: 60 9% 96%; --accent-foreground: 60 4% 11%;
   --radius: 0px;
   font-family: "Story Text", system-ui, sans-serif;
 }
 /* menus and dialogs open outside the admin root */
 body .ga-gallery-menu[role="menu"], body .fga-dialog, body .fga-detail {
-  --background: 0 0% 100%; --foreground: 27 18% 19%; --popover: 0 0% 100%; --popover-foreground: 27 18% 19%; --card: 0 0% 100%;
-  --primary: 31 37% 39%; --primary-foreground: 0 0% 100%; --secondary: 36 43% 93%; --secondary-foreground: 27 18% 19%;
-  --muted: 36 40% 95%; --muted-foreground: 31 12% 38%; --accent: 36 43% 93%; --accent-foreground: 27 18% 19%;
-  --border: 35 32% 84%; --input: 35 32% 84%; --ring: 31 37% 39%; --radius: 0px;
+  --background: 0 0% 100%; --foreground: 60 4% 11%; --popover: 0 0% 100%; --popover-foreground: 60 4% 11%; --card: 0 0% 100%;
+  --primary: 60 4% 11%; --primary-foreground: 0 0% 100%; --secondary: 60 9% 96%; --secondary-foreground: 60 4% 11%;
+  --muted: 60 9% 97%; --muted-foreground: 60 2% 37%; --accent: 60 9% 96%; --accent-foreground: 60 4% 11%;
+  --border: 60 5% 88%; --input: 60 5% 88%; --ring: 60 4% 11%; --radius: 0px;
   border-radius: 0; color: hsl(var(--foreground)); font-family: "Story Text", system-ui, sans-serif;
 }
 body .fga-dialog h2, body .fga-detail > h2 { font: 300 34px/1.05 "Story Serif", serif; letter-spacing: -.01em; }
@@ -50,10 +50,10 @@ body .fga-detail h3 { font: 300 24px/1.1 "Story Serif", serif; margin-top: 18px;
 #root main.gallery-admin.gallery-admin .ga-card:hover { box-shadow: none; transform: none; background: hsl(var(--secondary) / .6); }
 #root main.gallery-admin.gallery-admin .ga-card .ga-cover { aspect-ratio: 3/2; }
 #root main.gallery-admin.gallery-admin .ga-chips > span { padding: 5px 8px; background: hsl(var(--secondary)); color: hsl(var(--muted-foreground)); }
-#root main.gallery-admin.gallery-admin .ga-chips .is-live { background: hsl(var(--primary)); color: #fff; }
-#root main.gallery-admin.gallery-admin .ga-chips .is-dirty { background: hsl(35 38% 80%); color: hsl(var(--ga-ink)); }
-#root main.gallery-admin.gallery-admin .ga-savebar { background: hsl(35 38% 80%); color: hsl(var(--ga-ink)); box-shadow: none; }
-#root main.gallery-admin.gallery-admin .ga-message { background: hsl(var(--primary)); color: #fff; }
+#root main.gallery-admin.gallery-admin .ga-chips .is-live { background: #fff; color: hsl(var(--ga-ink)); box-shadow: inset 0 0 0 1px hsl(var(--ga-ink)); }
+#root main.gallery-admin.gallery-admin .ga-chips .is-dirty { background: #f0e8dc; color: hsl(var(--ga-ink)); }
+#root main.gallery-admin.gallery-admin .ga-savebar { background: #fff; color: hsl(var(--ga-ink)); border: 1px solid hsl(var(--ga-ink)); box-shadow: none; }
+#root main.gallery-admin.gallery-admin .ga-message { background: #fff; color: hsl(var(--ga-ink)); border: 1px solid hsl(var(--ga-ink)); }
 #root main.gallery-admin.gallery-admin :is(.fga-tabs, .ga-editor-tabs) { display: flex; flex-wrap: wrap; gap: 4px clamp(18px, 2.4vw, 34px); padding: 0; background: none; border: 0; border-bottom: 1px solid hsl(var(--ga-line)); }
 #root main.gallery-admin.gallery-admin :is(.fga-tabs, .ga-editor-tabs) button { min-height: 48px; height: auto; padding: 0; background: none; box-shadow: none; color: hsl(var(--muted-foreground)); border-bottom: 1px solid transparent; margin-bottom: -1px; }
 #root main.gallery-admin.gallery-admin :is(.fga-tabs button:hover, .ga-editor-tabs button:hover, .fga-tabs button.bg-primary, .ga-editor-tabs button[aria-current]) { color: hsl(var(--primary)); border-bottom-color: hsl(var(--primary)); }
@@ -62,27 +62,34 @@ body .fga-detail h3 { font: 300 24px/1.1 "Story Serif", serif; margin-top: 18px;
 #root main.gallery-admin.gallery-admin .fga-metrics { border-bottom: 0; }
 
 /* shared top bar, identical in the planner */
-.brand-bar { position: sticky; top: 0; z-index: 20; height: 72px; display: flex; align-items: center; gap: clamp(24px, 4vw, 60px); padding: 0 clamp(20px, 3.4vw, 48px); background: #fff; color: #3a3028; border-bottom: 1px solid #e7dfd4; }
-.brand-bar .brand-logo { flex: none; margin-left: -11px; width: 118px; height: 34px; background: #8a6640; -webkit-mask: url(/story/logo.png) left/contain no-repeat; mask: url(/story/logo.png) left/contain no-repeat; }
+.brand-bar { position: sticky; top: 0; z-index: 20; height: 72px; display: flex; align-items: center; gap: clamp(24px, 4vw, 60px); padding: 0 clamp(20px, 3.4vw, 48px); background: #fff; color: #1d1d1b; border-bottom: 1px solid #e3e3e0; }
+.brand-bar .brand-logo { flex: none; margin-left: -11px; width: 118px; height: 34px; background: #1d1d1b; -webkit-mask: url(/story/logo.png) left/contain no-repeat; mask: url(/story/logo.png) left/contain no-repeat; }
 .brand-bar nav { flex: 1; min-width: 0; display: flex; align-items: center; gap: clamp(18px, 2.4vw, 34px); overflow-x: auto; scrollbar-width: none; }
 .brand-bar nav::-webkit-scrollbar { display: none; }
-#root .brand-bar nav :is(a, button) { flex: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0; background: none; border: 0; border-bottom: 1px solid transparent; font: inherit; letter-spacing: inherit; text-transform: inherit; color: #75695c; text-decoration: none; cursor: pointer; }
-#root .brand-bar nav :is(a, button):hover, #root .brand-bar nav [aria-current] { color: #8a6640; border-bottom-color: currentColor; }
+#root .brand-bar nav :is(a, button) { flex: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0; background: none; border: 0; border-bottom: 1px solid transparent; font: inherit; letter-spacing: inherit; text-transform: inherit; color: #5f5f5c; text-decoration: none; cursor: pointer; }
+#root .brand-bar nav :is(a, button):hover, #root .brand-bar nav [aria-current] { color: #1d1d1b; border-bottom-color: currentColor; }
 #root .brand-bar nav .brand-end { margin-left: auto; }
-#root .brand-bar :focus-visible { outline: 2px solid #8a6640; outline-offset: 3px; }
+#root .brand-bar :focus-visible { outline: 2px solid #1d1d1b; outline-offset: 3px; }
 #root main.gallery-admin.gallery-admin .ga-content { max-width: 1500px; margin: 0 auto; padding: clamp(36px, 4.4vw, 68px) clamp(20px, 3.4vw, 48px) 96px; }
 .brand-menu { display: none; }
 @media (max-width: 800px) {
   .brand-bar { height: 64px; justify-content: space-between; }
   .brand-bar .brand-logo { width: 104px; height: 30px; margin-left: -10px; }
-  #root .brand-bar .brand-menu { display: inline-flex; align-items: center; min-height: 44px; padding: 0; background: none; border: 0; color: #8a6640; font-family: "Story Label", "Story Text", sans-serif; font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
+  #root .brand-bar .brand-menu { display: inline-flex; align-items: center; min-height: 44px; padding: 0; background: none; border: 0; color: #1d1d1b; font-family: "Story Label", "Story Text", sans-serif; font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
   .brand-bar nav { display: none; }
-  .brand-bar.open nav { position: absolute; top: 100%; left: 0; right: 0; display: grid; gap: 0; max-height: calc(100dvh - 64px); overflow-y: auto; padding: 8px 20px 28px; background: #fff; border-bottom: 1px solid #e7dfd4; }
-  #root .brand-bar.open nav :is(a, button) { min-height: 52px; justify-content: flex-start; width: 100%; border-bottom: 1px solid #f1ebe2; font-size: 12px; }
+  .brand-bar.open nav { position: absolute; top: 100%; left: 0; right: 0; display: grid; gap: 0; max-height: calc(100dvh - 64px); overflow-y: auto; padding: 8px 20px 28px; background: #fff; border-bottom: 1px solid #e3e3e0; }
+  #root .brand-bar.open nav :is(a, button) { min-height: 52px; justify-content: flex-start; width: 100%; border-bottom: 1px solid #efefed; font-size: 12px; }
   #root .brand-bar.open nav .brand-end { margin-left: 0; }
   #root main.gallery-admin.gallery-admin :is(.ga-editor-bar, .sa-bar) { top: 64px; }
   #root main.gallery-admin.gallery-admin :is(input:not([type=checkbox]):not([type=radio]), select, textarea) { font-size: 16px; }
 }
+
+/* no dark surfaces: buttons are outlined like on the home page */
+#root main.gallery-admin.gallery-admin button.bg-primary:not([role="switch"]):not([role="checkbox"]),
+body :is(.fga-dialog, .fga-detail) button.bg-primary:not([role="switch"]):not([role="checkbox"]) { background: #fff; color: hsl(60 4% 11%); border: 1px solid hsl(60 4% 11%); box-shadow: none; }
+#root main.gallery-admin.gallery-admin button.bg-primary:not([role="switch"]):not([role="checkbox"]):hover,
+body :is(.fga-dialog, .fga-detail) button.bg-primary:not([role="switch"]):not([role="checkbox"]):hover { background: hsl(60 9% 96%); }
+#root main.gallery-admin.gallery-admin .fga-tabs button.bg-primary { background: none; border-width: 0 0 1px; }
 
 /* ===== 2. Couple galleries: only the typography, layout and colours stay ===== */
 .gallery-page { font-family: "Story Text", system-ui, sans-serif; }
@@ -107,10 +114,11 @@ body .fga-detail h3 { font: 300 24px/1.1 "Story Serif", serif; margin-top: 18px;
   #root .gallery-page.gallery-page .gal-tray-actions { grid-template-columns: 1fr .7fr 1.3fr; }
   #root .gallery-page.gallery-page .gal-tray-actions > * { font-size: 9.5px; letter-spacing: .02em; line-height: 1.25; padding-left: 6px; padding-right: 6px; }
 }
+
 /* Film guide list on the phone: one block per couple instead of a wide table */
 @media (max-width: 800px) {
   #root main.gallery-admin.gallery-admin .film-guide-admin :is(table, tbody) { display: block; width: 100%; min-width: 0; }
   #root main.gallery-admin.gallery-admin .film-guide-admin thead { display: none; }
-  #root main.gallery-admin.gallery-admin .film-guide-admin tbody tr { display: grid; gap: 6px; padding: 18px 0; border-bottom: 1px solid #e7dfd4; }
+  #root main.gallery-admin.gallery-admin .film-guide-admin tbody tr { display: grid; gap: 6px; padding: 18px 0; border-bottom: 1px solid #e3e3e0; }
   #root main.gallery-admin.gallery-admin .film-guide-admin tbody td { display: block; width: auto; min-width: 0; padding: 0; border: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; }
 }
