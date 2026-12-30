@@ -2205,10 +2205,14 @@ export type Database = {
       }
       ms_sync_pull: { Args: { p_key: string }; Returns: Json }
       ms_sync_push: { Args: { p_data: Json; p_key: string }; Returns: string }
+      planner_has_link: { Args: Record<PropertyKey, never>; Returns: boolean }
+      planner_is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      planner_link_level: { Args: { _couple: string }; Returns: string }
       planner_seed_interview_items: {
         Args: { _couple_id: string }
         Returns: undefined
       }
+      planner_token: { Args: Record<PropertyKey, never>; Returns: string }
       track_attention: {
         Args: {
           p_acquire?: boolean
