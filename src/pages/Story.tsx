@@ -56,7 +56,6 @@ function StoryContent({ content }: { content: SiteContent }) {
   const { t, lang, setLang } = useLang();
   const [scrolled, setScrolled] = useState(false);
   const [quote, setQuote] = useState(0);
-  const [pack, setPack] = useState("");
   const float = useRef<HTMLElement>(null);
   const heroVideo = useRef<HTMLVideoElement>(null);
 
@@ -99,7 +98,6 @@ function StoryContent({ content }: { content: SiteContent }) {
       `${t("E-Mail", "Email")}: ${d.mail}`,
       ...optional(t("Datum", "Date"), d.date),
       ...optional(t("Ort", "Place"), d.place),
-      ...optional(t("Paket", "Package"), pack),
       ...(d.msg ? ["", d.msg] : []),
     ];
     window.open(`${WHATSAPP}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener");
@@ -119,7 +117,8 @@ function StoryContent({ content }: { content: SiteContent }) {
           <a href="#story-films">{t("Filme", "Films")}</a>
           <a href="#story-photos">{t("Fotos", "Photos")}</a>
           <a href="#story-packages">{t("Pakete", "Packages")}</a>
-          <a className="s-keep" href="#story-date">{t("Termin anfragen", "Check your date")}</a>
+          <a href="#story-date">{t("Termin anfragen", "Check your date")}</a>
+          <a className="s-keep" href="/film-guide">{t("Euer Preis", "Get your price")}</a>
           <span className="s-lang">
             <button type="button" aria-pressed={lang === "de"} onClick={() => setLang("de")}>DE</button>
             <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button>
@@ -141,7 +140,7 @@ function StoryContent({ content }: { content: SiteContent }) {
         <section className="s-float" ref={float}>
           <div className="s-stick">
             <h2>{lang === "de" ? <>Wir halten fest,<br />was man <em>nicht<br />planen kann.</em></> : <>We capture<br />what <em>cannot<br />be planned.</em></>}</h2>
-            <a className="s-btn" href="#story-films">{t("Arbeiten ansehen", "See our work")}</a>
+            <div className="s-two"><a className="s-btn s-k" href="/film-guide">{t("Euren Preis sehen", "Get your price")}</a><a className="s-btn" href="#story-films">{t("Arbeiten ansehen", "See our work")}</a></div>
           </div>
           <div className="s-layer">
             {content.floating.map((src, i) => photo(src, `${t("schwebendes Foto", "floating photo")} ${i + 1}`, `s-f${i + 1}${i === 2 || i === 6 ? " s-wide" : ""}`, SPEED[i]))}
@@ -171,7 +170,15 @@ function StoryContent({ content }: { content: SiteContent }) {
           </div>
         </section>
 
-        <StoryPackages onChoose={setPack} />
+        <section className="s-guide" aria-labelledby="story-guide">
+          <img src={content.heroBackground} alt="" loading="lazy" />
+          <span className="s-lab">Film Guide</span>
+          <h2 id="story-guide"><span>{t("Was kostet", "What does")}</span><span><em>{t("euer Tag?", "your day cost?")}</em></span></h2>
+          <p>{t("Beantwortet ein paar Fragen und seht euren Preis sofort. In 5 Minuten, für Film und Foto.", "Answer a few questions and see your price right away. 5 minutes, for film and photo.")}</p>
+          <a className="s-btn s-white" href="/film-guide">{t("Euren Preis sehen", "Get your price")}</a>
+        </section>
+
+        <StoryPackages />
 
         {current && <section className="s-words">
           <div className="s-head"><h2>{t("Was Paare", "What")} <em>{t("über uns sagen", "couples say")}</em></h2></div>
@@ -187,7 +194,8 @@ function StoryContent({ content }: { content: SiteContent }) {
             <div>
               <span className="s-lab">{t("Offene Termine 2027", "Open dates 2027")}</span>
               <h2>{t("Erzählt uns von", "Tell us about")} <em>{t("eurem Tag", "your day")}</em></h2>
-              <p>{t("Wir sagen euch, ob euer Termin frei ist, und schicken euch unseren Couple's Guide mit allen Preisen.", "We'll tell you if your date is free and send you our couple's guide with all prices.")}</p>
+              <p>{t("Wir sagen euch, ob euer Termin frei ist, und melden uns persönlich bei euch.", "We'll tell you if your date is free and get back to you personally.")}</p>
+              <p><a href="/film-guide">{t("Lieber zuerst den Preis sehen? Zum Film Guide", "Rather see your price first? Open the film guide")}</a></p>
             </div>
             <form onSubmit={send}>
               <label><span>{t("Dein Name", "Your name")}</span><input name="a" autoComplete="name" required /></label>

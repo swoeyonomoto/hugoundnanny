@@ -1,7 +1,7 @@
 import { useLang } from "@/contexts/LanguageContext";
 
 /** The three packages. "New on top" names only what the smaller package does not have. */
-export default function StoryPackages({ onChoose }: { onChoose: (name: string) => void }) {
+export default function StoryPackages() {
   const { t } = useLang();
   return (
     <section className="s-pack" id="story-packages">
@@ -18,7 +18,7 @@ export default function StoryPackages({ onChoose }: { onChoose: (name: string) =
             <li>{t("Online-Galerie mit allen bearbeiteten Fotos", "Online gallery with every edited photo")}</li>
             <li>{t("Sneak Peeks vorab", "Sneak peeks first")}</li>
           </ul>
-          <a className="s-btn s-k" href="#story-date" onClick={() => onChoose("The day")}>{t("Termin anfragen", "Check your date")}</a>
+          <a className="s-btn s-k" href="/film-guide">{t("Euren Preis sehen", "Get your price")}</a>
         </article>
         <article className="s-card s-dark">
           <span className="s-top">{t("so arbeiten wir am liebsten", "how we love to work")}</span><h3>{t("Die ganze Geschichte", "The whole story")}</h3>
@@ -38,7 +38,7 @@ export default function StoryPackages({ onChoose }: { onChoose: (name: string) =
             <li>{t("Online-Galerie mit allen bearbeiteten Fotos", "Online gallery with every edited photo")}</li>
             <li>{t("Sneak Peeks vorab", "Sneak peeks first")}</li>
           </ul>
-          <a className="s-btn" href="#story-date" onClick={() => onChoose("The whole story")}>{t("Termin anfragen", "Check your date")}</a>
+          <a className="s-btn" href="/film-guide">{t("Euren Preis sehen", "Get your price")}</a>
         </article>
         <article className="s-card">
           <span className="s-top">III.</span><h3>{t("Das Wochenende", "The weekend")}</h3>
@@ -60,7 +60,7 @@ export default function StoryPackages({ onChoose }: { onChoose: (name: string) =
             <li>{t("Online-Galerie mit allen bearbeiteten Fotos", "Online gallery with every edited photo")}</li>
             <li>{t("Sneak Peeks vorab", "Sneak peeks first")}</li>
           </ul>
-          <a className="s-btn s-k" href="#story-date" onClick={() => onChoose("The weekend")}>{t("Termin anfragen", "Check your date")}</a>
+          <a className="s-btn s-k" href="/film-guide">{t("Euren Preis sehen", "Get your price")}</a>
         </article>
       </div>
       <div className="s-adds">

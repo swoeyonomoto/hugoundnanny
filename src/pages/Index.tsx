@@ -167,8 +167,12 @@ const HomepageContent = () => {
 
           <div className="home-form-inner">
             <div className="hb-cta">
+              <a href="/film-guide" className="cf-submit hb-guide">
+                <span>{t("Euren Preis sehen - in 5 Minuten", "Get your price - in 5 minutes")}</span>
+                <span aria-hidden="true">→</span>
+              </a>
               {!formOpen ? (
-                <button type="button" onClick={() => setFormOpen(true)} className="cf-submit">
+                <button type="button" onClick={() => setFormOpen(true)} className="cf-submit hb-date">
                   <span>{t("Verfügbarkeit prüfen", "Check your date")}</span>
                   <span aria-hidden="true">→</span>
                 </button>
