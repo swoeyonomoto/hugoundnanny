@@ -26,9 +26,9 @@ export const DEFAULT_CONTENT: SiteContent = {
   heroVideo: p("hero.mp4"),
   floating: ["lm9", "lm32", "em388", "lm16", "em278", "lm49", "em295", "em7"].map((n) => p(`${n}.jpg`)),
   films: [
-    { names: "Eddie + Mel", film: "1tt9dtcb3n", preview: p("film-em.mp4"), still: p("film-em.jpg") },
-    { names: "Dario + Marie", film: "ejclzzj2uc", preview: p("film-dm.mp4"), still: p("film-dm.jpg") },
-    { names: "Toni + Freddi", film: "shthso9t3v", preview: p("film-tf.mp4"), still: p("film-tf.jpg") },
+    { names: "Eddie + Mel", film: "https://fast.wistia.net/embed/iframe/1tt9dtcb3n", preview: p("film-em.mp4"), still: p("film-em.jpg") },
+    { names: "Dario + Marie", film: "https://fast.wistia.net/embed/iframe/ejclzzj2uc", preview: p("film-dm.mp4"), still: p("film-dm.jpg") },
+    { names: "Toni + Freddi", film: "https://fast.wistia.net/embed/iframe/shthso9t3v", preview: p("film-tf.mp4"), still: p("film-tf.jpg") },
   ],
   grid: ["lm36", "em368", "lm5", "lm8", "em374", "lm52", "tf02", "lm22", "lm29", "lm30", "em394", "lm40"].map((n) => p(`${n}.jpg`)),
   about: p("about.jpg"),
@@ -119,4 +119,15 @@ export function filmSource(value: string): { kind: "frame" | "file"; src: string
     return { kind: "file", src: url.toString() };
   }
   return { kind: "file", src: v };
+}
+
+/** Tells the admin which kind of link was recognised. */
+export function filmLabel(value: string): string {
+  if (!value.trim()) return "Noch kein Link";
+  const source = filmSource(value);
+  if (!source) return "Diesen Link kennt die Seite nicht. Bitte den ganzen Link mit https:// einfügen";
+  if (source.src.includes("wistia")) return "Erkannt: Wistia";
+  if (source.src.includes("youtube")) return "Erkannt: YouTube";
+  if (source.src.includes("vimeo")) return "Erkannt: Vimeo";
+  return source.src.includes("dropbox.com") ? "Erkannt: Dropbox" : "Erkannt: Videodatei";
 }

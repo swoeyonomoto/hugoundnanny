@@ -35,7 +35,7 @@ const App = () => {
         <Routes>
           <Route path="/" element={<StartPage />} />
           <Route path="/open-dates" element={<Index />} />
-          <Route path="/v2" element={<StoryRoute />} />
+          <Route path="/home" element={<StoryRoute />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/gang" element={<AboutUs />} />
           <Route path="/thank-you" element={<ThankYou />} />

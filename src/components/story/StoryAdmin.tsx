@@ -2,7 +2,7 @@ import { ReactNode, useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, ExternalLink, Plus, RotateCcw, Save, Trash2, Upload } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { DEFAULT_CONTENT, filmSource, loadSiteContent, saveSiteContent, SiteContent, StoryFilm, StoryQuote } from "@/lib/site-content";
+import { DEFAULT_CONTENT, filmLabel, filmSource, loadSiteContent, saveSiteContent, SiteContent, StoryFilm, StoryQuote } from "@/lib/site-content";
 import "@/styles/story-admin.css";
 
 const MAX_VIDEO_MB = 45;
@@ -114,13 +114,13 @@ export default function StoryAdmin({ onMessage }: { onMessage: (m: string) => vo
       <div className="ga-section-head"><div><p>hugo-nanny.de</p><h1>Website</h1></div></div>
       <div className="sa-bar">
         <span>{uploads > 0 ? "Lädt hoch …" : dirty ? "Noch nicht gespeichert" : "Alles gespeichert"}</span>
-        <a className="ga-link" href="/v2" target="_blank" rel="noreferrer">Neue Seite ansehen<ExternalLink size={13} /></a>
+        <a className="ga-link" href="/home" target="_blank" rel="noreferrer">Neue Seite ansehen<ExternalLink size={13} /></a>
         <Button type="button" disabled={!dirty || uploads > 0 || saving} onClick={save}><Save size={16} /> {saving ? "Speichert …" : "Speichern"}</Button>
       </div>
 
       <Block title="Startseite" hint="Diese Seite sehen Besucher zuerst auf hugo-nanny.de. Gilt sofort nach dem Speichern.">
         <div className="sa-choice" role="radiogroup" aria-label="Startseite">
-          {([["current", "Open Dates", "Die bisherige Startseite. Immer erreichbar unter /open-dates."], ["story", "Story", "Die neue Seite in Beige. Immer erreichbar unter /v2."]] as const).map(([key, name, note]) => (
+          {([["current", "Open Dates", "Die bisherige Startseite. Immer erreichbar unter /open-dates."], ["story", "Home", "Die neue Seite in Beige. Immer erreichbar unter /home."]] as const).map(([key, name, note]) => (
             <label key={key}><input type="radio" name="start-page" checked={content.startPage === key} onChange={() => edit(() => ({ startPage: key }))} /><span><strong>{name}</strong><small>{note}</small></span></label>
           ))}
         </div>
@@ -138,13 +138,13 @@ export default function StoryAdmin({ onMessage }: { onMessage: (m: string) => vo
         <div className="sa-slots">{content.floating.map((src, i) => <Slot {...common} key={i} label={`Foto ${i + 1}`} shape={i === 2 || i === 6 ? "is-wide" : ""} value={src} original={d.floating[i]} onChange={(v) => edit((c) => ({ floating: swap(c.floating, i, v) }))} />)}</div>
       </Block>
 
-      <Block title="Filme" hint="Der Film-Link kann von Wistia, YouTube, Vimeo oder Dropbox sein. Die Vorschau ist ein kurzes MP4 ohne Ton, das beim Scrollen läuft.">
+      <Block title="Filme" hint="Film-Link: den normalen Link zum Film einfügen, von Wistia, YouTube, Vimeo oder ein Dropbox-Freigabelink. Die Vorschau ist ein kurzes MP4 ohne Ton, das beim Scrollen läuft.">
         {content.films.map((f, i) => (
           <article className="sa-row" key={i}>
             <header><strong>{f.names || "Neuer Film"}</strong><Tools name={f.names || "Film"} index={i} count={content.films.length} onMove={(by) => edit((c) => ({ films: move(c.films, i, by) }))} onRemove={() => edit((c) => ({ films: c.films.filter((_, n) => n !== i) }))} /></header>
             <div className="sa-fields">
               <label>Namen des Paares<input value={f.names} placeholder="Eddie + Mel" onChange={(e) => film(i, { names: e.target.value })} /></label>
-              <label>Film-Link<input value={f.film} placeholder="https://…" onChange={(e) => film(i, { film: e.target.value })} /></label>
+              <label>Film-Link<input value={f.film} placeholder="https://…" onChange={(e) => film(i, { film: e.target.value })} /><small>{filmLabel(f.film)}</small></label>
             </div>
             <div className="sa-slots">
               <Slot {...common} label="Vorschau-Video" kind="video" shape="is-film" value={f.preview} onChange={(v) => film(i, { preview: v })} />
@@ -163,7 +163,7 @@ export default function StoryAdmin({ onMessage }: { onMessage: (m: string) => vo
         <div className="sa-slots"><Slot {...common} label="Bild von euch" shape="is-pano" value={content.about} original={d.about} onChange={(v) => edit(() => ({ about: v }))} /></div>
       </Block>
 
-      <Block title="Zitate unserer Paare" hint="Fehlt eine Sprache, zeigt die Seite dort die andere.">
+      <Block title="Zitate unserer Paare" hint="Besucher sehen zuerst Englisch und können auf Deutsch wechseln. Bitte beide Texte eintragen, es wird nicht automatisch übersetzt. Fehlt einer, zeigt die Seite den anderen.">
         {content.quotes.map((q, i) => (
           <article className="sa-row" key={i}>
             <header><strong>{q.names || "Neues Zitat"}</strong><Tools name={q.names || "Zitat"} index={i} count={content.quotes.length} onMove={(by) => edit((c) => ({ quotes: move(c.quotes, i, by) }))} onRemove={() => edit((c) => ({ quotes: c.quotes.filter((_, n) => n !== i) }))} /></header>

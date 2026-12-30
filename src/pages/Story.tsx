@@ -220,7 +220,7 @@ export default function Story({ content }: { content: SiteContent }) {
   );
 }
 
-/** Fixed address /v2, also while another start page is chosen. Hidden from search engines until it is the start page. */
+/** Fixed address /home, also while another start page is chosen. Hidden from search engines until it is the start page. */
 export function StoryRoute() {
   const content = useSiteContent();
   if (!content) return <div style={{ minHeight: "100vh", background: "#faf7f2" }} />;

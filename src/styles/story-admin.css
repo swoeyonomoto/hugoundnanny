@@ -39,3 +39,4 @@
   .gallery-admin .sa-slot {width:calc(50% - 7px);}
   .gallery-admin .sa-slot.is-wide,.gallery-admin .sa-slot.is-film,.gallery-admin .sa-slot.is-pano {width:100%;}
 }
+.gallery-admin .sa-fields small {margin-top:6px;font-size:12px;line-height:1.5;color:hsl(var(--muted-foreground));}
